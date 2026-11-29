@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 type NavRow = {
   id: string;
@@ -49,7 +50,7 @@ function getTargetBadge(val: string) {
   };
 
   return (
-    <span className={`inline-flex items-center text-xs font-medium border px-2 py-0.5 rounded ${opt.color}`}>
+    <span className={`inline-flex items-center text-xs font-medium border px-2 py-0.5 rounded-md ${opt.color}`}>
       {opt.label}
     </span>
   );
@@ -68,6 +69,7 @@ export default function NavLabelsSettings() {
   });
   const [addingNew, setAddingNew] = useState(false);
   const [newDraft, setNewDraft] = useState({ label: "", value: "first", enabled: true });
+  const [deleteTarget, setDeleteTarget] = useState<NavRow | null>(null);
 
   useEffect(() => {
     if (dbLabels) {
@@ -96,6 +98,7 @@ export default function NavLabelsSettings() {
 
   const { mutate: deleteLabel, isPending: isDeleting } = trpc.deleteNavLabel.useMutation({
     onSuccess: () => {
+      setDeleteTarget(null);
       utils.getNavLabels.invalidate();
       toast.success("Navigation label deleted.");
     },
@@ -178,12 +181,8 @@ export default function NavLabelsSettings() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          Manage header navigation tabs and point each tab to its target lottery table. You can freely rename labels without breaking table filters.
-        </p>
         <Button
-          size="sm"
-          className="gap-1.5 shrink-0"
+          className="gap-1.5 shrink-0 text-xs font-semibold"
           onClick={() => { setAddingNew(true); setEditingId(null); setNewDraft({ label: "", value: "first", enabled: true }); }}
           disabled={addingNew || isWorking}
         >
@@ -192,7 +191,7 @@ export default function NavLabelsSettings() {
         </Button>
       </div>
 
-      <div className="rounded border border-zinc-200 overflow-hidden">
+      <div className="rounded-xl border border-zinc-200/80 overflow-hidden bg-white">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 font-medium text-xs uppercase tracking-wide">
@@ -219,8 +218,9 @@ export default function NavLabelsSettings() {
                   <td className="px-3 py-2.5">
                     {isEditingThis ? (
                       <Input
-                        className="h-7 text-sm"
+                        className="h-8 text-sm rounded-md"
                         value={editDraft.label}
+                        disabled={isWorking}
                         onChange={(e) => setEditDraft((p) => ({ ...p, label: e.target.value }))}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") confirmEdit(row);
@@ -238,8 +238,9 @@ export default function NavLabelsSettings() {
                   <td className="px-3 py-2.5">
                     {isEditingThis ? (
                       <select
-                        className="h-7 text-xs rounded border border-input bg-background px-2 py-1 font-medium focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring w-full"
+                        className="h-8 text-xs rounded-md border border-zinc-200 bg-white px-2 py-1 font-medium focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 w-full disabled:opacity-50"
                         value={editDraft.value}
+                        disabled={isWorking}
                         onChange={(e) => setEditDraft((p) => ({ ...p, value: e.target.value }))}
                       >
                         {TARGET_OPTIONS.map((opt) => (
@@ -285,15 +286,15 @@ export default function NavLabelsSettings() {
                         <>
                           <Button
                             variant="ghost" size="icon"
-                            className="h-6 w-6 text-primary hover:text-primary/80"
-                            onClick={() => confirmEdit(row)} disabled={isSaving}
+                            className="h-6 w-6 rounded-md text-primary hover:text-primary/80"
+                            onClick={() => confirmEdit(row)} disabled={isWorking}
                           >
                             {isSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
                           </Button>
                           <Button
                             variant="ghost" size="icon"
-                            className="h-6 w-6 text-zinc-400 hover:text-zinc-600"
-                            onClick={() => setEditingId(null)}
+                            className="h-6 w-6 rounded-md text-zinc-400 hover:text-zinc-600"
+                            onClick={() => setEditingId(null)} disabled={isWorking}
                           >
                             <X className="h-3 w-3" />
                           </Button>
@@ -302,21 +303,21 @@ export default function NavLabelsSettings() {
                         <>
                           <Button
                             variant="ghost" size="icon"
-                            className="h-6 w-6 text-zinc-400 hover:text-primary"
+                            className="h-6 w-6 rounded-md text-zinc-400 hover:text-primary"
                             onClick={() => startEdit(row)} disabled={isWorking}
                           >
                             <Pencil className="h-3 w-3" />
                           </Button>
                           <Button
                             variant="ghost" size="icon"
-                            className="h-6 w-6 text-zinc-400 hover:text-red-500"
+                            className="h-6 w-6 rounded-md text-zinc-400 hover:text-red-500"
                             onClick={() => {
                               if (rows.length <= 1) { toast.error("Cannot delete the last navigation label."); return; }
-                              if (confirm(`Delete "${row.label}"?`)) deleteLabel({ id: row.id });
+                              setDeleteTarget(row);
                             }}
                             disabled={isWorking || rows.length <= 1}
                           >
-                            {isDeleting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
+                            <Trash2 className="h-3 w-3" />
                           </Button>
                         </>
                       )}
@@ -333,8 +334,9 @@ export default function NavLabelsSettings() {
                 </td>
                 <td className="px-3 py-2.5">
                   <Input
-                    className="h-7 text-sm"
+                    className="h-8 text-sm rounded-md"
                     value={newDraft.label}
+                    disabled={isWorking}
                     onChange={(e) => setNewDraft((p) => ({ ...p, label: e.target.value }))}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") confirmAdd();
@@ -346,8 +348,9 @@ export default function NavLabelsSettings() {
                 </td>
                 <td className="px-3 py-2.5">
                   <select
-                    className="h-7 text-xs rounded border border-input bg-background px-2 py-1 font-medium focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring w-full"
+                    className="h-8 text-xs rounded-md border border-zinc-200 bg-white px-2 py-1 font-medium focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 w-full disabled:opacity-50"
                     value={newDraft.value}
+                    disabled={isWorking}
                     onChange={(e) => setNewDraft((p) => ({ ...p, value: e.target.value }))}
                   >
                     {TARGET_OPTIONS.map((opt) => (
@@ -360,6 +363,7 @@ export default function NavLabelsSettings() {
                 <td className="px-3 py-2.5 text-center">
                   <Switch
                     checked={newDraft.enabled}
+                    disabled={isWorking}
                     onCheckedChange={(checked) => setNewDraft((p) => ({ ...p, enabled: checked }))}
                   />
                 </td>
@@ -368,14 +372,15 @@ export default function NavLabelsSettings() {
                   <div className="flex items-center justify-center gap-1">
                     <Button
                       variant="ghost" size="icon"
-                      className="h-6 w-6 text-primary hover:text-primary/80"
-                      onClick={confirmAdd} disabled={isSaving}
+                      className="h-6 w-6 rounded-md text-primary hover:text-primary/80"
+                      onClick={confirmAdd} disabled={isWorking}
                     >
                       {isSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
                     </Button>
                     <Button
                       variant="ghost" size="icon"
-                      className="h-6 w-6 text-zinc-400 hover:text-zinc-600"
+                      className="h-6 w-6 rounded-md text-zinc-400 hover:text-zinc-600"
+                      disabled={isWorking}
                       onClick={() => { setAddingNew(false); setNewDraft({ label: "", value: "first", enabled: true }); }}
                     >
                       <X className="h-3 w-3" />
@@ -399,6 +404,25 @@ export default function NavLabelsSettings() {
       <p className="text-xs text-zinc-400 leading-relaxed">
         <strong>Tip:</strong> You can edit the <strong>Display Label</strong> to anything (e.g. rename to English, Khmer, or shorten the name). As long as the <strong>Target Table</strong> is selected, it will always show the correct lottery results without breaking.
       </p>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Delete Navigation Tab"
+        description={
+          deleteTarget
+            ? `Are you sure you want to delete "${deleteTarget.label}"?`
+            : ""
+        }
+        confirmText="Delete"
+        loadingText="Deleting..."
+        loading={isDeleting}
+        onConfirm={() => {
+          if (deleteTarget) deleteLabel({ id: deleteTarget.id });
+        }}
+      />
     </div>
   );
 }

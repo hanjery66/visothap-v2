@@ -108,7 +108,7 @@ export default function ProfilePage() {
 
   if (profileError) {
     return (
-      <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded flex items-center gap-2">
+      <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl flex items-center gap-2">
         <span>❌ Failed to load profile: {profileError.message}</span>
       </div>
     );
@@ -127,7 +127,7 @@ export default function ProfilePage() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="focus:border-primary"
+              disabled={updateProfileMutation.isPending}
               placeholder="E.g. Administrator"
               required
             />
@@ -141,7 +141,7 @@ export default function ProfilePage() {
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="focus:border-primary"
+              disabled={updateProfileMutation.isPending}
               placeholder="Username..."
               required
             />
@@ -152,7 +152,7 @@ export default function ProfilePage() {
           <Button
             type="submit"
             disabled={updateProfileMutation.isPending}
-            className="px-5 font-bold text-xs"
+            className="px-5 font-semibold text-xs"
           >
             {updateProfileMutation.isPending ? (
               <>
@@ -170,7 +170,7 @@ export default function ProfilePage() {
       </form>
 
       {/* SEPARATOR */}
-      <div className="border-t border-zinc-200" />
+      <div className="border-t border-zinc-100" />
 
       {/* CHANGE PASSWORD */}
       <form onSubmit={handleUpdatePassword} className="flex flex-col gap-4">
@@ -192,7 +192,7 @@ export default function ProfilePage() {
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="focus:border-primary"
+              disabled={updatePasswordMutation.isPending}
               placeholder="••••••••"
             />
           </div>
@@ -205,7 +205,7 @@ export default function ProfilePage() {
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="focus:border-primary"
+              disabled={updatePasswordMutation.isPending}
               placeholder="Min. 6 characters"
             />
           </div>
@@ -218,7 +218,7 @@ export default function ProfilePage() {
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="focus:border-primary"
+              disabled={updatePasswordMutation.isPending}
               placeholder="Confirm..."
             />
           </div>
@@ -228,7 +228,7 @@ export default function ProfilePage() {
           <Button
             type="submit"
             disabled={updatePasswordMutation.isPending}
-            className="px-5 font-bold text-xs"
+            className="px-5 font-semibold text-xs"
           >
             {updatePasswordMutation.isPending ? (
               <>

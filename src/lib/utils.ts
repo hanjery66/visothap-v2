@@ -1,3 +1,4 @@
+import type React from "react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import dayjs from "dayjs";
@@ -72,4 +73,20 @@ export function formatDisplayDateTime(
   }
 
   return effective.format(format);
+}
+
+/** Normalize copied table selections by trimming whitespace around each line and dropping blank lines. */
+export function handleCleanTableCopy(e: React.ClipboardEvent) {
+  const raw = window.getSelection()?.toString() ?? "";
+  if (!raw) return;
+
+  const cleaned = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join("\n");
+
+  if (!cleaned) return;
+  e.preventDefault();
+  e.clipboardData.setData("text/plain", cleaned);
 }

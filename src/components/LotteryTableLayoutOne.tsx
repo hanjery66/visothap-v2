@@ -1,9 +1,8 @@
 "use client";
 
-import { useRef, useLayoutEffect } from "react";
 import dayjs from "dayjs";
 import { LocationData, Prize } from "@/lib/mockData";
-import { formatDisplayDateTime } from "@/lib/utils";
+import { formatDisplayDateTime, handleCleanTableCopy } from "@/lib/utils";
 import { DEFAULT_LOTTERY_DISPLAY_SETTINGS, LotteryDisplayConfig } from "@/lib/lottery-display";
 import { trpc } from "@/app/_trpc/client";
 import { RollingDigits } from "@/components/RollingDigits";
@@ -80,109 +79,49 @@ export function LotteryTableLayoutOne({
     {
       key: "gEight",
       label: getRowLabel("gEight", "Gi 8"),
-      color: "text-red-600 font-semibold text-[35px] md:text-[40px]",
+      color: "text-red-600 font-semibold text-[46px] md:text-[40px]",
     },
     {
       key: "gSeven",
       label: getRowLabel("gSeven", "Gi 7"),
-      color: "text-zinc-800 text-[17px] md:text-[19px] font-semibold",
+      color: "text-zinc-800 text-[24px] md:text-[19px] font-semibold",
     },
     {
       key: "gSix",
       label: getRowLabel("gSix", "Gi 6"),
-      color: "text-zinc-800 text-[17px] md:text-[19px] font-semibold",
+      color: "text-zinc-800 text-[24px] md:text-[19px] font-semibold",
     },
     {
       key: "gFive",
       label: getRowLabel("gFive", "Gi 5"),
-      color: "text-zinc-800 text-[17px] md:text-[19px] font-semibold",
+      color: "text-zinc-800 text-[24px] md:text-[19px] font-semibold",
     },
     {
       key: "gFour",
       label: getRowLabel("gFour", "Gi 4"),
-      color: "text-zinc-800 text-[17px] md:text-[19px] font-semibold",
+      color: "text-zinc-800 text-[24px] md:text-[19px] font-semibold",
     },
     {
       key: "gThree",
       label: getRowLabel("gThree", "Gi 3"),
-      color: "text-zinc-800 text-[17px] md:text-[19px] font-semibold",
+      color: "text-zinc-800 text-[24px] md:text-[19px] font-semibold",
     },
     {
       key: "gTwo",
       label: getRowLabel("gTwo", "Gi 2"),
-      color: "text-zinc-800 text-[17px] md:text-[19px] font-semibold",
+      color: "text-zinc-800 text-[24px] md:text-[19px] font-semibold",
     },
     {
       key: "gOne",
       label: getRowLabel("gOne", "Gi 1"),
-      color: "text-zinc-800 text-[17px] md:text-[19px] font-semibold",
+      color: "text-zinc-800 text-[24px] md:text-[19px] font-semibold",
     },
     {
       key: "db",
       label: getRowLabel("db", "Đ. B"),
-      color: "text-red-600 font-semibold text-[25px] md:text-[28px] py-1",
+      color: "text-red-600 font-semibold text-[34px] md:text-[28px] py-1",
     },
   ];
-
-  // 2-D refs: [colIdx][rowIdx] for every data column header and prize row.
-  // We measure the MAX height across all columns for each row and apply it
-  // uniformly so that borders stay aligned even when locations have different
-  // prize counts for the same category.
-  const allHeadRefs = useRef<(HTMLDivElement | null)[][]>([]);
-  const allRowRefs = useRef<(HTMLDivElement | null)[][]>([]);
-
-  // Label-column refs (1-D — one ref per row)
-  const lblHeadRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const lblRowRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  // Run after every paint so resize / data changes are handled.
-  // Direct DOM style writes won't trigger React re-renders → no infinite loop.
-  useLayoutEffect(() => {
-    // ── header rows ──────────────────────────────────────────────
-    for (let i = 0; i < 2; i++) {
-      let maxH = 0;
-      allHeadRefs.current.forEach((colRefs) => {
-        const el = colRefs?.[i];
-        if (el) maxH = Math.max(maxH, el.getBoundingClientRect().height);
-      });
-
-      const lbl = lblHeadRefs.current[i];
-      if (lbl) maxH = Math.max(maxH, lbl.getBoundingClientRect().height);
-
-      if (maxH === 0) continue;
-
-      if (lbl) lbl.style.minHeight = `${maxH}px`;
-      allHeadRefs.current.forEach((colRefs) => {
-        const el = colRefs?.[i];
-        if (el) el.style.minHeight = `${maxH}px`;
-      });
-    }
-
-    // ── prize rows ───────────────────────────────────────────────
-    for (let i = 0; i < rows.length; i++) {
-      let maxH = 0;
-
-      allRowRefs.current.forEach((colRefs) => {
-        const el = colRefs?.[i];
-        if (el) maxH = Math.max(maxH, el.getBoundingClientRect().height);
-      });
-
-      // also account for the label column's own natural height
-      const lbl = lblRowRefs.current[i];
-      if (lbl) maxH = Math.max(maxH, lbl.getBoundingClientRect().height);
-
-      if (maxH === 0) continue;
-
-      if (lbl) lbl.style.minHeight = `${maxH}px`;
-
-      allRowRefs.current.forEach((colRefs) => {
-        const el = colRefs?.[i];
-        if (el) el.style.minHeight = `${maxH}px`;
-      });
-    }
-
-
-  });
 
   const formattedName = periodData.name
     .toUpperCase()
@@ -195,45 +134,41 @@ export function LotteryTableLayoutOne({
   );
 
   return (
-    <div className="rounded shadow-md overflow-hidden transition-all hover:shadow-lg">
+    <div
+      onCopy={handleCleanTableCopy}
+      className="rounded shadow-md overflow-hidden transition-all hover:shadow-lg"
+    >
       {/* Banner */}
-      <div className="bg-primary text-primary-foreground font-bold text-center flex flex-col sm:flex-row justify-center items-center gap-1 uppercase py-1.5 text-xs sm:text-base">
-        <span className="font-kantum text-lg">{drawDateTimeLabel}{" "}</span>
-        {formattedName}
+      <div className="bg-primary text-primary-foreground font-bold text-center flex flex-row justify-center items-center gap-1.5 uppercase py-1.5 px-2 text-[17px] md:text-base whitespace-nowrap">
+        <span className="font-kantum text-[19px] md:text-lg">{drawDateTimeLabel}</span>
+        <span>{formattedName}</span>
       </div>
 
       <div className="w-full overflow-hidden">
-        <div className="flex w-full">
+        <div
+          className="grid w-full"
+          style={{
+            gridTemplateColumns: `20% repeat(${locations.length}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${2 + rows.length}, auto)`,
+          }}
+        >
           {/* ── Label column (not selectable) ── */}
           <div
-            className="flex flex-col shrink-0 w-1/5 border-r border-zinc-200"
+            className="row-span-full grid grid-rows-subgrid min-w-0 border-r border-zinc-200"
             style={{ userSelect: "none" }}
           >
-            <div
-              ref={(el) => {
-                lblHeadRefs.current[0] = el;
-              }}
-              className="flex items-center justify-center capitalize font-semibold text-lg border-b border-zinc-200  text-center py-0.5"
-            >
+            <div className="flex items-center justify-center capitalize font-semibold text-[21px] md:text-lg border-b border-zinc-200 text-center py-1">
               {dayjs(dateParam).format("dddd")}
             </div>
-            <div
-              ref={(el) => {
-                lblHeadRefs.current[1] = el;
-              }}
-              className="flex items-center justify-center font-semibold text-lg border-b border-zinc-200  text-center py-0.5"
-            >
+            <div className="flex items-center justify-center font-semibold text-[21px] md:text-lg border-b border-zinc-200 text-center py-1">
               {formatDisplayDateTime(dateParam, undefined, "DD/MM/YYYY")}
             </div>
-            {rows.map((row, i) => {
+            {rows.map((row) => {
               const isLightBg = LIGHT_BG_PRIZE_KEYS.has(row.key);
               return (
                 <div
                   key={row.key}
-                  ref={(el) => {
-                    lblRowRefs.current[i] = el;
-                  }}
-                  className={`flex items-center justify-center font-medium text-muted-foreground text-sm md:text-base border-b border-zinc-200 last:border-b-0 ${isLightBg ? "bg-muted/50" : ""
+                  className={`flex items-center justify-center font-medium text-muted-foreground text-xl md:text-base border-b border-zinc-200 last:border-b-0 ${isLightBg ? "bg-muted/50" : ""
                     }`}
                 >
                   {row.label}
@@ -246,26 +181,14 @@ export function LotteryTableLayoutOne({
           {locations.map((loc, colIdx) => (
             <div
               key={colIdx}
-              className="flex flex-col flex-1 min-w-0 basis-0 border-r border-zinc-200 last:border-r-0"
+              className="row-span-full grid grid-rows-subgrid min-w-0 border-r border-zinc-200 last:border-r-0"
             >
               {/* Header row 1 */}
-              <div
-                ref={(el) => {
-                  if (!allHeadRefs.current[colIdx]) allHeadRefs.current[colIdx] = [];
-                  allHeadRefs.current[colIdx][0] = el;
-                }}
-                className="flex items-center justify-center capitalize text-black font-semibold  md:text-lg border-b border-zinc-200  text-center py-0.5"
-              >
+              <div className="flex items-center justify-center capitalize text-black font-semibold text-[21px] md:text-lg border-b border-zinc-200 text-center py-1">
                 {loc.location}
               </div>
               {/* Header row 2 */}
-              <div
-                ref={(el) => {
-                  if (!allHeadRefs.current[colIdx]) allHeadRefs.current[colIdx] = [];
-                  allHeadRefs.current[colIdx][1] = el;
-                }}
-                className="flex items-center justify-center text-black font-semibold  md:text-lg border-b border-zinc-200  text-center uppercase py-0.5"
-              >
+              <div className="flex items-center justify-center text-black font-semibold text-[21px] md:text-lg border-b border-zinc-200 text-center uppercase py-1">
                 {loc.code}
               </div>
 
@@ -282,7 +205,7 @@ export function LotteryTableLayoutOne({
                 });
 
                 let localSlotIndex = 0;
-                return rows.map((row, rowIdx) => {
+                return rows.map((row) => {
                   const prizes = (loc[row.key] as Prize[]) || [];
                   const expectedLength = LAYOUT_ONE_DIGIT_LENGTHS[row.key] ?? 5;
                   const isLightBg = LIGHT_BG_PRIZE_KEYS.has(row.key);
@@ -290,10 +213,6 @@ export function LotteryTableLayoutOne({
                   return (
                     <div
                       key={row.key}
-                      ref={(el) => {
-                        if (!allRowRefs.current[colIdx]) allRowRefs.current[colIdx] = [];
-                        allRowRefs.current[colIdx][rowIdx] = el;
-                      }}
                       className={`flex flex-col items-center justify-center border-b border-zinc-200 last:border-b-0 text-center leading-none space-y-0 ${row.color} ${isLightBg ? "bg-muted/50" : ""
                         }`}
                     >
@@ -319,12 +238,12 @@ export function LotteryTableLayoutOne({
                           // Stage 3 — Reveal the real number (timing cleared AND value ready)
                           if (cellStatus === "done" && pz.value) {
                             return (
-                              <p
+                              <div
                                 key={idx}
-                                className="hover:bg-[#fbebd7] w-full cursor-pointer m-0 leading-none py-1 h-[1.2em] flex items-center justify-center"
+                                className="hover:bg-[#fbebd7] w-full cursor-pointer leading-none py-1 h-[1.3em] flex items-center justify-center"
                               >
                                 {pz.value}
-                              </p>
+                              </div>
                             );
                           }
 
@@ -336,29 +255,29 @@ export function LotteryTableLayoutOne({
                           // Stage 1 — Not yet time for this slot's splash OR previous slot has no number yet (keep spinning)
                           if (cellStatus === "pending" || anyPreviousMissingValue) {
                             return (
-                              <p
+                              <div
                                 key={idx}
-                                className="hover:bg-[#fbebd7] w-full cursor-pointer m-0 leading-none flex items-center justify-center py-1 h-[1.2em] overflow-hidden"
+                                className="hover:bg-[#fbebd7] w-full cursor-pointer leading-none flex items-center justify-center py-1 h-[1.3em] overflow-hidden"
                               >
                                 {Array.from({ length: expectedLength }).map((__, d) => (
                                   <DigitSpinner key={d} className="my-0.5 h-2.5 w-2.5 sm:h-3 sm:w-3" />
                                 ))}
-                              </p>
+                              </div>
                             );
                           }
 
                           // Stage 2 — All previous slots have numbers; this slot actively splashes
                           return (
-                            <p
+                            <div
                               key={idx}
-                              className="hover:bg-[#fbebd7] w-full cursor-pointer m-0 leading-none py-1 h-[1.2em] flex items-center justify-center"
+                              className="hover:bg-[#fbebd7] w-full cursor-pointer leading-none py-1 h-[1.3em] flex items-center justify-center"
                             >
                               <RollingDigits length={len} />
-                            </p>
+                            </div>
                           );
                         })
                       ) : (
-                        <span className="hover:bg-[#fbebd7] w-full cursor-pointer font-normal py-1 h-[1.2em] flex items-center justify-center">--</span>
+                        <span className="hover:bg-[#fbebd7] w-full cursor-pointer font-normal py-1 h-[1.3em] flex items-center justify-center">--</span>
                       )}
                     </div>
                   );

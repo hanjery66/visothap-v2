@@ -68,78 +68,90 @@ function LoginForm() {
   };
 
   return (
-    <div className="w-full max-w-md  border border-primary/30 shadow-[0_0_60px_rgba(21,190,206,0.06)] rounded p-8 relative overflow-hidden">
-      {/* Decorative top lightbar */}
-      <div className="absolute top-0 left-0 right-0 h-0.5  from-transparent via-primary to-transparent opacity-80" />
+    <div className="w-full max-w-[420px] bg-white border border-zinc-200/80 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.08)] rounded-2xl p-8 sm:p-10 relative overflow-hidden">
+      {/* Decorative top accent bar */}
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/60 via-primary to-primary/60" />
 
       {/* Brand logo & header */}
-      <div className="flex flex-col items-center mb-8">
-        <div className="w-12 h-12 rounded flex border border-primary/30 items-center justify-center shadow-inner mb-4">
-          <ShieldAlert size={24} strokeWidth={2} className="text-primary" />
+      <div className="flex flex-col items-center text-center mb-8">
+        <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shadow-xs mb-4">
+          <Lock size={26} strokeWidth={2} className="text-primary" />
         </div>
-        <h1 className="text-xl font-bold tracking-tight  from-primary to-primary/60  text-primary">
-          VISOTHAP ADMIN
+        <h1 className="text-2xl font-bold tracking-tight text-primary">
+          LOGIN TO VISOTHAP
         </h1>
-        <p className=" text-xs mt-1">Lottery Numbers Management System Login</p>
+
       </div>
 
       {/* Form content */}
       <form onSubmit={handleLogin} className="flex flex-col gap-5">
         {error && (
-          <div className="p-3 bg-primary/10 border border-primary/30 text-primary rounded  flex items-center gap-2">
-            <AlertCircle size={14} strokeWidth={2} />
+          <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg flex items-center gap-2">
+            <AlertCircle size={15} strokeWidth={2} className="shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         <div className="flex flex-col gap-1.5 text-left">
-          <label className="text-xs font-bold text-primary uppercase tracking-wider px-1">
+          <label
+            htmlFor="username"
+            className="text-[11px] font-semibold text-zinc-600 uppercase tracking-wider px-0.5"
+          >
             Username
           </label>
-          <div className="relative">
-            <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-primary pointer-events-none">
+          <div className="relative group">
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-400 group-focus-within:text-primary transition-colors pointer-events-none">
               <User size={16} strokeWidth={2} />
             </span>
             <Input
+              id="username"
               type="text"
               autoComplete="username"
               placeholder="Enter username..."
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full pl-10 h-auto  focus-visible:outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/30 transition-all duration-200"
+              className="w-full pl-10 pr-3.5 h-11 rounded-lg border-zinc-200 bg-zinc-50/60 text-sm focus-visible:bg-white focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 transition-all duration-200"
             />
           </div>
         </div>
 
         <div className="flex flex-col gap-1.5 text-left">
-          <label className="text-xs font-bold text-primary uppercase tracking-wider px-1">
+          <label
+            htmlFor="password"
+            className="text-[11px] font-semibold text-zinc-600 uppercase tracking-wider px-0.5"
+          >
             Password
           </label>
-          <div className="relative">
-            <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-primary pointer-events-none">
+          <div className="relative group">
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-400 group-focus-within:text-primary transition-colors pointer-events-none">
               <Lock size={16} strokeWidth={2} />
             </span>
             <Input
+              id="password"
               type="password"
               autoComplete="current-password"
               placeholder="Enter password..."
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-10 h-auto focus-visible:outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/30 transition-all duration-200"
+              className="w-full pl-10 pr-3.5 h-11 rounded-lg border-zinc-200 bg-zinc-50/60 text-sm focus-visible:bg-white focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 transition-all duration-200"
             />
           </div>
         </div>
 
-        <div className="flex justify-center mt-2">
+        <div className="flex justify-center pt-1">
           <Link
             href="/"
-            className="text-primary hover:text-primary font-medium underline cursor-pointer"
+            className="text-sm text-zinc-500 hover:text-primary font-medium underline underline-offset-4 transition-colors cursor-pointer"
           >
             Back home
           </Link>
         </div>
 
-        <Button type="submit" disabled={loading}>
+        <Button
+          type="submit"
+          disabled={loading}
+          className="w-full h-11 rounded-lg font-semibold text-sm shadow-sm shadow-primary/25 hover:shadow-md hover:shadow-primary/30 transition-all"
+        >
           {loading ? (
             <Loader2 size={20} className="animate-spin -ml-1" />
           ) : (
@@ -153,14 +165,16 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="w-full max-w-md bg-zinc-900 border border-zinc-850 p-8 rounded h-[420px] flex items-center justify-center text-zinc-500">
-          Loading login layout...
-        </div>
-      }
-    >
-      <LoginForm />
-    </Suspense>
+    <div className="min-h-screen w-full flex items-center justify-center p-4 bg-gradient-to-br from-zinc-50 via-white to-red-50/40">
+      <Suspense
+        fallback={
+          <div className="w-full max-w-[420px] bg-white border border-zinc-200/80 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.08)] p-8 sm:p-10 rounded-2xl h-[450px] flex items-center justify-center text-sm text-zinc-400">
+            Loading login layout...
+          </div>
+        }
+      >
+        <LoginForm />
+      </Suspense>
+    </div>
   );
 }

@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { getDayKeyFromDate } from "@/lib/lottery-schedule";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import LotterySettingDialog from "./_component/lottery-setting-dialog";
 import {
   LAYOUT_ONE_DIGIT_LENGTHS,
@@ -506,7 +507,7 @@ function PeriodEditor({
     <div className="flex gap-4">
       <div className="overflow-x-auto rounded  flex-col  w-full flex justify-center items-center ">
         {activeSync && (
-          <div className="w-full max-w-4xl mb-3 flex items-center justify-between bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 px-3 py-2 rounded text-xs">
+          <div className="w-full max-w-4xl mb-3 flex items-center justify-between bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 px-3.5 py-2.5 rounded-xl text-xs">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 animate-pulse text-amber-600 dark:text-amber-400" />
               <span>
@@ -521,7 +522,7 @@ function PeriodEditor({
                 variant="outline"
                 className="h-7 px-2.5 text-xs border-amber-500/30 hover:bg-amber-500/20 text-amber-900 dark:text-amber-200"
                 onClick={() => sendNow({ shiftId: activeSync.shiftId })}
-                disabled={isSendingNow}
+                disabled={isSendingNow || isCancelingSync}
               >
                 {isSendingNow ? (
                   <Loader2 className="w-3 h-3 animate-spin" />
@@ -535,8 +536,9 @@ function PeriodEditor({
                 variant="ghost"
                 className="h-7 px-2 text-xs text-zinc-500 hover:text-destructive"
                 onClick={() => cancelSync({ shiftId: activeSync.shiftId })}
-                disabled={isCancelingSync}
+                disabled={isSendingNow || isCancelingSync}
               >
+                {isCancelingSync && <Loader2 className="w-3 h-3 animate-spin" />}
                 Cancel
               </Button>
             </div>
@@ -563,8 +565,9 @@ function PeriodEditor({
                     {isEditingThis ? (
                       <div className="flex flex-col gap-1 min-w-30">
                         <input
-                          className="w-full text-center text-sm font-bold border border-primary/50 rounded px-1 py-0.5 outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                          className="w-full text-center text-sm font-bold border border-primary/50 rounded-md px-1 py-0.5 outline-none focus:ring-2 focus:ring-primary/20 bg-white disabled:opacity-50"
                           value={draft.location}
+                          disabled={isUpdatingLocation}
                           onChange={(e) =>
                             setLocationEdits((prev) => ({
                               ...prev,
@@ -575,8 +578,9 @@ function PeriodEditor({
                           autoFocus
                         />
                         <input
-                          className="w-full text-center text-xs font-semibold border border-primary/30 rounded px-1 py-0.5 outline-none focus:ring-2 focus:ring-primary/20 bg-white uppercase text-primary"
+                          className="w-full text-center text-xs font-semibold border border-primary/30 rounded-md px-1 py-0.5 outline-none focus:ring-2 focus:ring-primary/20 bg-white uppercase text-primary disabled:opacity-50"
                           value={draft.code}
+                          disabled={isUpdatingLocation}
                           onChange={(e) =>
                             setLocationEdits((prev) => ({
                               ...prev,
@@ -589,7 +593,7 @@ function PeriodEditor({
                           <button
                             onClick={() => handleLocationSave(locId)}
                             disabled={isUpdatingLocation}
-                            className="flex items-center gap-0.5 text-xs px-2 py-0.5 rounded bg-primary text-white hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                            className="flex items-center gap-0.5 text-xs px-2 py-0.5 rounded-md bg-primary text-white hover:bg-primary/90 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed transition-colors"
                           >
                             {isUpdatingLocation ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
@@ -600,7 +604,8 @@ function PeriodEditor({
                           </button>
                           <button
                             onClick={() => handleLocationCancel(loc)}
-                            className="flex items-center gap-0.5 text-xs px-2 py-0.5 rounded border border-zinc-300 text-zinc-600 hover:bg-zinc-50 transition-colors"
+                            disabled={isUpdatingLocation}
+                            className="flex items-center gap-0.5 text-xs px-2 py-0.5 rounded-md border border-zinc-300 text-zinc-600 hover:bg-zinc-50 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed transition-colors"
                           >
                             <X className="w-3 h-3" />
                             Cancel
@@ -613,7 +618,8 @@ function PeriodEditor({
                           <span>{draft.location}</span>
                           <button
                             onClick={() => setEditingLocId(locId)}
-                            className="opacity-0 group-hover:opacity-100 transition-opacity text-zinc-400 hover:text-primary"
+                            disabled={isUpdatingLocation || isSavingLabel || isPending}
+                            className="opacity-0 group-hover:opacity-100 transition-opacity text-zinc-400 hover:text-primary disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
                             title="Edit location"
                           >
                             <Pencil className="w-3 h-3" />
@@ -642,8 +648,9 @@ function PeriodEditor({
                       {editingLabelIdx === idx ? (
                         <div className="flex items-center gap-1 w-full">
                           <input
-                            className="flex-1 min-w-0 text-sm font-semibold border border-primary/50 rounded px-1.5 py-0 outline-none focus:ring-1 focus:ring-primary/20 bg-white text-zinc-700 h-6"
+                            className="flex-1 min-w-0 text-sm font-semibold border border-primary/50 rounded-md px-1.5 py-0 outline-none focus:ring-1 focus:ring-primary/20 bg-white text-zinc-700 h-6 disabled:opacity-50"
                             value={labelDraft}
+                            disabled={isSavingLabel}
                             onChange={(e) => setLabelDraft(e.target.value)}
                             onKeyDown={(e) => {
                               if (e.key === "Enter") handleLabelSave(idx);
@@ -654,7 +661,7 @@ function PeriodEditor({
                           <button
                             onClick={() => handleLabelSave(idx)}
                             disabled={isSavingLabel}
-                            className="text-primary hover:text-primary/80 transition-colors shrink-0 disabled:opacity-50"
+                            className="text-primary hover:text-primary/80 transition-colors shrink-0 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
                           >
                             {isSavingLabel ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
@@ -664,7 +671,8 @@ function PeriodEditor({
                           </button>
                           <button
                             onClick={handleLabelCancel}
-                            className="text-zinc-400 hover:text-zinc-600 transition-colors shrink-0"
+                            disabled={isSavingLabel}
+                            className="text-zinc-400 hover:text-zinc-600 transition-colors shrink-0 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
                           >
                             <X className="w-3 h-3" />
                           </button>
@@ -676,7 +684,8 @@ function PeriodEditor({
                           </span>
                           <button
                             onClick={() => handleLabelEdit(idx)}
-                            className="opacity-0 group-hover:opacity-100 transition-opacity text-zinc-400 hover:text-primary shrink-0"
+                            disabled={isSavingLabel || isUpdatingLocation || isPending}
+                            className="opacity-0 group-hover:opacity-100 transition-opacity text-zinc-400 hover:text-primary shrink-0 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
                             title="Edit label"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -709,6 +718,7 @@ function PeriodEditor({
 
                       <textarea
                         value={text}
+                        disabled={isPending}
                         onKeyDown={handleTextareaKeyDown}
                         onChange={(e) => {
                           const rawVal = e.target.value;
@@ -780,7 +790,7 @@ function PeriodEditor({
                             setDirtyColumns((prev) => new Set(prev).add(locKey));
                           }
                         }}
-                        className="w-full text-base leading-8 py-2 px-3 border border-border rounded focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none overflow-hidden tracking-wider transition-all"
+                        className="w-full text-base leading-8 py-2 px-3 border border-zinc-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none overflow-hidden tracking-wider transition-all"
                         style={{
                           height: `${expectedCount * 32 + 18}px`, // 32px per line + 16px padding + 2px borders
                         }}
@@ -821,19 +831,18 @@ function PeriodEditor({
         {dirty && (
           <div className="flex justify-end gap-2 self-end mt-2">
             <Button
-              size="sm"
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold"
               onClick={handleSave}
               disabled={!hasValidDirtyColumn || isPending}
             >
               {isPending && (
-                <Loader2 className="w-3 h-3 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
               )}
-              Save
+              {isPending ? "Saving..." : "Save"}
             </Button>
             <Button
               variant="outline"
-              size="sm"
+              className="text-xs font-semibold"
               onClick={handleCancel}
               disabled={isPending}
             >
@@ -842,7 +851,6 @@ function PeriodEditor({
           </div>
         )}
       </div>
-
     </div>
   );
 }
@@ -855,6 +863,7 @@ export default function AdminPage() {
     dayjs().format("YYYY-MM-DD"),
   );
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [activePeriod, setActivePeriod] = useState<
     "first" | "second" | "third" | "fourth"
   >("first");
@@ -887,6 +896,7 @@ export default function AdminPage() {
   const { mutate: deleteDate, isPending: isDeleting } =
     trpc.deleteLotteryDate.useMutation({
       onSuccess: () => {
+        setShowDeleteDialog(false);
         utils.getLotteryByDate.invalidate({ date: selectedDate });
         toast.success("Date deleted successfully !");
       },
@@ -910,8 +920,8 @@ export default function AdminPage() {
           <PopoverTrigger asChild>
             <Button
               variant="outline"
-              size="sm"
-              className="font-normal min-w-32.5"
+              disabled={isWorking}
+              className="font-normal min-w-34 text-xs"
             >
               {formatDisplayDateTime(selectedDate, undefined, "DD/MM/YYYY")}
               <ChevronDownIcon className="ml-1 w-4 h-4" />
@@ -936,10 +946,9 @@ export default function AdminPage() {
 
         {/* Seed / initialize */}
         <Button
-          size="sm"
           onClick={() => seedDate({ date: selectedDate })}
           disabled={isWorking}
-          className="gap-1.5"
+          className="gap-1.5 text-xs font-semibold"
         >
           {isSeeding ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -952,14 +961,9 @@ export default function AdminPage() {
         {/* Delete / clear date */}
         {hasData && (
           <Button
-            size="sm"
-            onClick={() => {
-              if (confirm(`Are you sure you want to delete all lottery data for ${selectedDate}?`)) {
-                deleteDate({ date: selectedDate });
-              }
-            }}
+            onClick={() => setShowDeleteDialog(true)}
             disabled={isWorking}
-            className="gap-1.5"
+            className="gap-1.5 text-xs font-semibold"
           >
             {isDeleting ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -976,7 +980,7 @@ export default function AdminPage() {
 
       {/* ── Status hint ─────────────────────────────────────────────────────── */}
       {!hasData && !isLoading && (
-        <div className="rounded border border-dashed border-zinc-300 bg-zinc-50 p-8 text-center text-zinc-500">
+        <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/70 p-8 text-center text-zinc-500">
           <DatabaseZap className="mx-auto mb-2 w-8 h-8 text-zinc-300" />
           <p className="font-semibold text-sm">No data for {formatDisplayDateTime(selectedDate)}</p>
           <p className="text-xs mt-1">
@@ -1001,7 +1005,7 @@ export default function AdminPage() {
             setActivePeriod(val as "first" | "second" | "third" | "fourth")
           }
         >
-          <TabsList className="flex justify-start w-fit bg-transparent p-0 mb-2 h-auto gap-1">
+          <TabsList className="flex justify-start w-fit bg-zinc-100 p-1 mb-3 h-auto gap-1 rounded-lg">
             {PERIOD_KEYS.map((key) => {
               const session = (lotteryState as LotteryState)?.[key];
               const matchedSchedule = schedule?.find(
@@ -1017,7 +1021,7 @@ export default function AdminPage() {
                 <TabsTrigger
                   key={key}
                   value={key}
-                  className="text-xs md:text-sm transition-all whitespace-nowrap rounded"
+                  className="text-xs md:text-sm transition-all whitespace-nowrap rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary"
                 >
                   {displayTime}
                 </TabsTrigger>
@@ -1040,16 +1044,15 @@ export default function AdminPage() {
                   const session = (lotteryState as LotteryState)?.[key];
                   if (!session) {
                     return (
-                      <div className="flex flex-col items-center justify-center gap-3 py-12 border border-dashed border-zinc-200 rounded bg-zinc-50/50">
+                      <div className="flex flex-col items-center justify-center gap-3 py-12 border border-dashed border-zinc-200 rounded-xl bg-zinc-50/50">
                         <DatabaseZap className="w-8 h-8 text-zinc-300" />
                         <p className="font-semibold text-sm text-zinc-600">
                           Period &ldquo;{matchedSchedule?.name || key}&rdquo; is not initialized yet.
                         </p>
                         <Button
-                          size="sm"
                           onClick={() => seedDate({ date: selectedDate })}
                           disabled={isWorking}
-                          className="gap-1.5"
+                          className="gap-1.5 text-xs font-semibold"
                         >
                           <DatabaseZap className="w-3.5 h-3.5" />
                           Initialize All Periods
@@ -1060,8 +1063,8 @@ export default function AdminPage() {
                   return (
                     <>
                       {/* Section header */}
-                      <div className="mb-2 flex items-center justify-center gap-2 h-9">
-                        <span className="font-semibold border px-4 py-1 border-primary rounded text-foreground uppercase tracking-wide">
+                      <div className="mb-3 flex items-center justify-center gap-2 h-9">
+                        <span className="font-semibold text-sm border px-4 py-1.5 border-primary/30 bg-primary/5 rounded-lg text-foreground uppercase tracking-wide">
                           {session.name}
                         </span>
                       </div>
@@ -1080,6 +1083,16 @@ export default function AdminPage() {
           })}
         </Tabs>
       )}
+      <ConfirmDialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        title="Delete Lottery Date"
+        description={`Are you sure you want to delete all lottery data for ${formatDisplayDateTime(selectedDate, undefined, "DD/MM/YYYY")}? This action cannot be undone.`}
+        confirmText="Delete Date"
+        loadingText="Deleting..."
+        loading={isDeleting}
+        onConfirm={() => deleteDate({ date: selectedDate })}
+      />
     </div>
   );
 }

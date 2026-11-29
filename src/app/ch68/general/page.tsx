@@ -147,15 +147,15 @@ export default function GeneralPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-6 w-full max-w-5xl">
-        <div className="h-28 border border-zinc-200 rounded animate-pulse bg-zinc-50/50" />
-        <div className="h-48 border border-zinc-200 rounded animate-pulse bg-zinc-50/50" />
+        <div className="h-28 border border-zinc-200 rounded-xl animate-pulse bg-zinc-50/50" />
+        <div className="h-48 border border-zinc-200 rounded-xl animate-pulse bg-zinc-50/50" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded flex items-center gap-2">
+      <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl flex items-center gap-2">
         <span>❌ Failed to load layout configuration: {error.message}</span>
       </div>
     );
@@ -165,9 +165,9 @@ export default function GeneralPage() {
     <div className="w-full max-w-5xl">
       <form onSubmit={handleUpdateGeneral} className="flex flex-col gap-6">
         {/* Top Header / Breadcrumb matching screenshot */}
-        <div className="flex items-center justify-between pb-3 border-b border-zinc-200">
+        <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
           <div className="flex flex-col gap-0.5">
-            <h1 className="text-xl font-bold tracking-tight text-foreground">
+            <h1 className="text-lg font-semibold tracking-tight text-foreground">
               General
             </h1>
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -179,13 +179,13 @@ export default function GeneralPage() {
 
           <Button
             type="submit"
-            disabled={saveMutation.isPending}
+            disabled={uploadingFullLogo || saveMutation.isPending}
             className="px-4 font-semibold text-xs flex items-center gap-1.5"
           >
-            {saveMutation.isPending ? (
+            {uploadingFullLogo || saveMutation.isPending ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Updating...
+                {uploadingFullLogo ? "Uploading..." : "Updating..."}
               </>
             ) : (
               <>
@@ -225,9 +225,9 @@ export default function GeneralPage() {
           <Label className="text-sm font-medium text-zinc-700 tracking-wide">
             Logo
           </Label>
-          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center p-4 border border-zinc-200 rounded bg-zinc-50/40">
+          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center p-4 border border-zinc-200/80 rounded-xl bg-zinc-50/40">
             {/* Live rectangular preview box */}
-            <div className="h-20 w-48 sm:w-56 rounded border border-zinc-200 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-xs relative">
+            <div className="h-20 w-48 sm:w-56 rounded-lg border border-zinc-200 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-xs relative">
               {fullLogo ? (
                 <Image
                   src={fullLogo}
@@ -257,7 +257,7 @@ export default function GeneralPage() {
                 <Button
                   type="button"
                   onClick={() => fullLogoInputRef.current?.click()}
-                  disabled={uploadingFullLogo}
+                  disabled={uploadingFullLogo || saveMutation.isPending}
                   variant="outline"
                   className="cursor-pointer gap-2 font-semibold"
                 >
@@ -289,16 +289,16 @@ export default function GeneralPage() {
         </div>
 
         {/* Action Button at bottom */}
-        <div className="flex justify-end pt-4 border-t border-zinc-200">
+        <div className="flex justify-end pt-4 border-t border-zinc-100">
           <Button
             type="submit"
-            disabled={saveMutation.isPending}
-            className="px-5 font-bold text-xs"
+            disabled={uploadingFullLogo || saveMutation.isPending}
+            className="px-5 font-semibold text-xs"
           >
-            {saveMutation.isPending ? (
+            {uploadingFullLogo || saveMutation.isPending ? (
               <>
                 <Loader2 className="h-3 w-3 animate-spin" />
-                Updating ...
+                {uploadingFullLogo ? "Uploading..." : "Updating..."}
               </>
             ) : (
               <>

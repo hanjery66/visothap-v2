@@ -5,30 +5,30 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90",
         outline:
-          "border border-primary/30 text-primary bg-primary/10 shadow-sm hover:bg-primary/30",
+          "border border-zinc-200 bg-white text-zinc-700 shadow-xs hover:bg-zinc-50 hover:text-zinc-900",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+          "bg-zinc-100 text-zinc-800 shadow-xs hover:bg-zinc-200/80",
+        ghost: "hover:bg-zinc-100 hover:text-zinc-900",
         link: "text-primary underline-offset-4 hover:underline",
         // Visual custom variants matching Visothap colors
         cyan: "bg-[#15bece] text-zinc-950 hover:bg-[#15bece]/90 shadow-md font-bold",
-        red: "bg-red-600 text-white hover:bg-red-700 shadow-sm font-semibold",
+        red: "bg-red-600 text-white hover:bg-red-700 shadow-xs font-semibold",
         dark: "bg-zinc-800 text-zinc-100 hover:bg-zinc-700 border border-zinc-700 font-semibold shadow-inner",
       },
       size: {
         default: "h-9 px-4 py-2",
-        sm: "h-8 rounded px-3 text-xs",
-        lg: "h-10 rounded px-8",
-        icon: "h-9 w-9",
+        sm: "h-8 rounded-lg px-3.5 text-xs",
+        lg: "h-10 rounded-lg px-6",
+        icon: "h-9 w-9 rounded-lg",
       },
     },
     defaultVariants: {

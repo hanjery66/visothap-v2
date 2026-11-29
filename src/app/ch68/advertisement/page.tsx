@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/select";
 import { Ads } from "@/db/schema";
 import { ensureError } from "@/lib/utils";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export default function AdvertisementPage() {
   const {
@@ -43,6 +44,7 @@ export default function AdvertisementPage() {
   const [formAd, setFormAd] = useState<Partial<Ads> | null>(null);
   const [uploading, setUploading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -74,6 +76,7 @@ export default function AdvertisementPage() {
 
   const deleteMutation = trpc.deleteAdvertisement.useMutation({
     onSuccess: () => {
+      setDeleteTargetId(null);
       refetch();
       toast.success("Advertisement successfully deleted!");
     },
@@ -81,6 +84,12 @@ export default function AdvertisementPage() {
       toast.error("Failed to delete advertisement: " + err.message);
     },
   });
+
+  const isBusy =
+    uploading ||
+    saveMutation.isPending ||
+    deleteMutation.isPending ||
+    toggleStatusMutation.isPending;
 
   const handleToggleAdStatus = (id: string, currentStatus: boolean) => {
     toggleStatusMutation.mutate({ id, status: !currentStatus });
@@ -114,9 +123,7 @@ export default function AdvertisementPage() {
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this advertisement banner?")) {
-      deleteMutation.mutate({ id });
-    }
+    setDeleteTargetId(id);
   };
 
   const handleSaveAd = async (e: React.FormEvent) => {
@@ -186,7 +193,7 @@ export default function AdvertisementPage() {
       cell: ({ row }) => {
         const image = row.getValue("image") as string;
         return (
-          <div className="relative group w-16 h-12 rounded overflow-hidden flex items-center justify-center border border-zinc-200 bg-zinc-50 shadow-xs">
+          <div className="relative group w-16 h-12 rounded-lg overflow-hidden flex items-center justify-center border border-zinc-200 bg-zinc-50 shadow-xs">
             {image ? (
               <Image
                 src={image}
@@ -217,7 +224,7 @@ export default function AdvertisementPage() {
         const colorClass = colorMap[pos] || " border-zinc-200";
         return (
           <span
-            className={`px-2.5 py-0.5 rounded text-xs font-semibold uppercase border ${colorClass}`}
+            className={`px-2.5 py-1 rounded-md text-xs font-semibold uppercase border ${colorClass}`}
           >
             {pos} Column
           </span>
@@ -234,6 +241,7 @@ export default function AdvertisementPage() {
             <Switch
               checked={ad.status}
               onCheckedChange={() => handleToggleAdStatus(ad.id, ad.status)}
+              disabled={isBusy}
             />
             <span
               className={`w-12 text-left text-xs font-medium ${ad.status ? "text-primary font-semibold" : "text-zinc-400"}`}
@@ -255,8 +263,9 @@ export default function AdvertisementPage() {
               onClick={() => handleEdit(ad)}
               size="icon"
               title="Edit Banner"
-              variant={"outline"}
-              className="h-8 w-8 rounded"
+              variant="outline"
+              disabled={isBusy}
+              className="h-8 w-8 rounded-lg"
             >
               <Pencil className="h-3.5 w-3.5" />
             </Button>
@@ -265,7 +274,8 @@ export default function AdvertisementPage() {
               size="icon"
               title="Delete Banner"
               variant="outline"
-              className="h-8 w-8 rounded text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200"
+              disabled={isBusy}
+              className="h-8 w-8 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
@@ -281,8 +291,8 @@ export default function AdvertisementPage() {
         <div className="flex justify-between items-center">
           <Button
             onClick={handleCreateNew}
-            size="sm"
-            className="flex items-center gap-1.5 font-bold shadow-xs rounded"
+            disabled={isBusy}
+            className="flex items-center gap-1.5 font-semibold text-xs shadow-xs"
           >
             <Plus className="h-4 w-4" />
             Add Banner
@@ -307,8 +317,9 @@ export default function AdvertisementPage() {
                     position: value as Ads["position"],
                   })
                 }
+                disabled={isBusy}
               >
-                <SelectTrigger className="w-full rounded bg-white">
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="Display Position" />
                 </SelectTrigger>
                 <SelectContent>
@@ -326,13 +337,14 @@ export default function AdvertisementPage() {
               <Label htmlFor="form-status" className="text-xs font-medium text-zinc-600">
                 Visibility Status
               </Label>
-              <div className="flex items-center gap-2 border border-zinc-200 bg-white px-3 py-1.5 rounded h-9 shadow-xs">
+              <div className="flex items-center gap-2 border border-zinc-200 bg-white px-3 py-1.5 rounded-lg h-9 shadow-xs">
                 <Switch
                   id="form-status"
                   checked={formAd.status ?? true}
                   onCheckedChange={(checked) =>
                     setFormAd({ ...formAd, status: checked })
                   }
+                  disabled={isBusy}
                 />
                 <span
                   className={`text-xs font-semibold ${(formAd.status ?? true) ? "text-primary" : "text-zinc-400"}`}
@@ -350,8 +362,10 @@ export default function AdvertisementPage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                 {/* Visual Dropzone / File Picker */}
                 <div
-                  onClick={() => fileInputRef.current?.click()}
-                  className="md:col-span-2 border border-zinc-200 border-dashed hover:border-primary/50 bg-white rounded p-5 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all min-h-[120px] group relative"
+                  onClick={() => !isBusy && fileInputRef.current?.click()}
+                  className={`md:col-span-2 border border-zinc-200 border-dashed bg-zinc-50/40 rounded-xl p-5 flex flex-col items-center justify-center gap-2 transition-all min-h-[120px] group relative ${
+                    isBusy ? "opacity-60 cursor-not-allowed" : "hover:border-primary/50 cursor-pointer"
+                  }`}
                 >
                   <input
                     type="file"
@@ -384,7 +398,7 @@ export default function AdvertisementPage() {
                 </div>
 
                 {/* Image Preview Block */}
-                <div className="w-full h-[120px] rounded border border-zinc-200 bg-white overflow-hidden flex items-center justify-center relative group">
+                <div className="w-full h-[120px] rounded-xl border border-zinc-200 bg-zinc-50/40 overflow-hidden flex items-center justify-center relative group">
                   {formAd.image ? (
                     <>
                       <Image
@@ -431,38 +445,38 @@ export default function AdvertisementPage() {
                 onChange={(e) =>
                   setFormAd({ ...formAd, image: e.target.value })
                 }
+                disabled={isBusy}
                 required
-                className="focus:border-primary text-xs font-mono bg-white"
+                className="text-xs font-mono"
               />
             </div>
           </div>
 
           {/* Form Buttons */}
-          <div className="flex justify-end gap-2 border-t border-zinc-200 pt-4 mt-2">
+          <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4 mt-2">
             <Button
               type="button"
               onClick={handleCancel}
               variant="outline"
-              size="sm"
-              className="px-4 font-semibold text-xs rounded"
+              disabled={isBusy}
+              className="px-4 font-semibold text-xs"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              size="sm"
-              className="px-5 font-bold text-xs rounded"
-              disabled={saveMutation.isPending}
+              className="px-5 font-semibold text-xs"
+              disabled={isBusy}
             >
-              {saveMutation.isPending ? (
-                <div className="flex items-center gap-1">
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                  Saving...
+              {uploading || saveMutation.isPending ? (
+                <div className="flex items-center gap-1.5">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  {uploading ? "Uploading..." : "Saving..."}
                 </div>
               ) : (
                 <>
                   Save
-                  <Save className="h-3 w-3" />
+                  <Save className="h-3.5 w-3.5" />
                 </>
               )}
             </Button>
@@ -477,6 +491,21 @@ export default function AdvertisementPage() {
         isLoading={isLoading}
         error={error}
         emptyMessage="No advertisements found in the database."
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTargetId)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTargetId(null);
+        }}
+        title="Delete Advertisement"
+        description="Are you sure you want to delete this advertisement banner? This action cannot be undone."
+        confirmText="Delete"
+        loadingText="Deleting..."
+        loading={deleteMutation.isPending}
+        onConfirm={() => {
+          if (deleteTargetId) deleteMutation.mutate({ id: deleteTargetId });
+        }}
       />
     </div>
   );

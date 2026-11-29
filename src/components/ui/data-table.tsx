@@ -38,14 +38,14 @@ export function DataTable<TData, TValue>({
     })
 
     return (
-        <div className="overflow-hidden rounded border border-primary/30">
+        <div className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white">
             <Table>
-                <TableHeader className="border-none ">
+                <TableHeader className="bg-zinc-50/80 border-b border-zinc-200/80">
                     {table.getHeaderGroups().map((headerGroup) => (
-                        <TableRow key={headerGroup.id} className="border-none hover:bg-muted/5">
+                        <TableRow key={headerGroup.id} className="border-none hover:bg-transparent">
                             {headerGroup.headers.map((header) => {
                                 return (
-                                    <TableHead key={header.id} className="font-semibold">
+                                    <TableHead key={header.id} className="text-xs font-semibold text-zinc-500 uppercase tracking-wide py-3">
                                         {header.isPlaceholder
                                             ? null
                                             : flexRender(
@@ -61,10 +61,10 @@ export function DataTable<TData, TValue>({
                 <TableBody className="border-none">
                     {isLoading ? (
                         Array.from({ length: 3 }).map((_, i) => (
-                            <TableRow key={i} className="border-none animate-pulse">
+                            <TableRow key={i} className="border-b border-zinc-100 last:border-b-0 animate-pulse">
                                 {columns.map((_, colIndex) => (
                                     <TableCell key={colIndex} className="py-4">
-                                        <div className="h-4 bg-muted/40 rounded w-24" />
+                                        <div className="h-4 bg-zinc-100 rounded-md w-24" />
                                     </TableCell>
                                 ))}
                             </TableRow>
@@ -83,7 +83,7 @@ export function DataTable<TData, TValue>({
                             <TableRow
                                 key={row.id}
                                 data-state={row.getIsSelected() && "selected"}
-                                className="border-none hover:bg-muted/5"
+                                className="border-b border-zinc-100 last:border-b-0 hover:bg-zinc-50/60"
                             >
                                 {row.getVisibleCells().map((cell) => (
                                     <TableCell key={cell.id}>

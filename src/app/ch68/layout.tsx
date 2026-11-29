@@ -17,15 +17,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export default function AdminLayout({
   children,
@@ -107,21 +99,34 @@ export default function AdminLayout({
   ];
 
 
+  const isMenuActive = (href: string) =>
+    href === "/ch68"
+      ? pathname === "/ch68" || pathname === "/ch68/"
+      : pathname.startsWith(href);
+
+  const activeMenu = menus.find((m) => isMenuActive(m.href));
+
   const renderSidebarItem = (
     href: string,
     label: string,
     icon: React.ReactNode,
   ) => {
-    const isActive =
-      href === "/ch68"
-        ? pathname === "/ch68" || pathname === "/ch68/"
-        : pathname.startsWith(href);
+    const isActive = isMenuActive(href);
 
     return (
-      <Button asChild key={href} variant={isActive ? "default" : "secondary"}>
+      <Button
+        asChild
+        key={href}
+        variant={isActive ? "default" : "ghost"}
+        className={`w-full justify-start gap-2.5 h-10 px-3 rounded-lg text-sm font-medium transition-all ${
+          isActive
+            ? "shadow-xs shadow-primary/20"
+            : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80"
+        }`}
+      >
         <Link href={href}>
           {icon}
-          {label}
+          <span>{label}</span>
         </Link>
       </Button>
     );
@@ -129,7 +134,7 @@ export default function AdminLayout({
 
   if (pathname === "/ch68/login") {
     return (
-      <div className="min-h-screen w-full  flex items-center justify-center">
+      <div className="min-h-screen w-full flex items-center justify-center">
         {children}
       </div>
     );
@@ -138,10 +143,10 @@ export default function AdminLayout({
   // Loading session
   if (!initialLoadComplete) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen bg-zinc-50/70 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs font-medium text-zinc-500">
             Authenticating...
           </span>
         </div>
@@ -150,106 +155,78 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen flex flex-col container">
+    <div className="min-h-screen bg-zinc-50/70">
       <Toaster theme="dark" closeButton position="top-right" richColors />
 
-      {/* ── TOP HEADER BAR ── */}
-      <header className="sticky top-0 z-50 backdrop-blur-2xl flex items-center justify-between px-6 py-3 mt-4 border border-primary/30 rounded">
-        {/* Left: Logo + brand name */}
-        <Link href="/" className="flex items-center gap-3">
-          {settings?.fullLogo ? (
-            <div className="relative h-8 w-auto max-w-35 hidden sm:block ">
-              <Image
-                src={settings.fullLogo}
-                alt="Full Logo"
-                height={50}
-                width={50}
-                className="object-contain h-full w-full"
-                unoptimized
-              />
-            </div>
-          ) : (
-            <span className=" tracking-tight text-primary hidden sm:block">
-              Admin Panel
-            </span>
-          )}
-        </Link>
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-6 min-h-screen">
+        {/* ── TOP HEADER BAR ── */}
+        <header className="sticky top-4 z-50 bg-white/90 backdrop-blur-md flex items-center justify-between px-5 sm:px-6 py-3 border border-zinc-200/80 shadow-xs rounded-xl">
+          {/* Left: Logo + brand name */}
+          <Link href="/" className="flex items-center gap-3 shrink-0">
+            {settings?.fullLogo ? (
+              <div className="relative h-8 w-auto max-w-44 flex items-center">
+                <Image
+                  src={settings.fullLogo}
+                  alt="Full Logo"
+                  height={32}
+                  width={160}
+                  className="object-contain object-left h-8 w-auto"
+                  unoptimized
+                />
+              </div>
+            ) : (
+              <span className="font-bold tracking-tight text-primary text-base">
+                Admin Panel
+              </span>
+            )}
+          </Link>
 
-        {/* Right: Sign out */}
-        <Dialog open={showSignOutDialog} onOpenChange={setShowSignOutDialog}>
-          <DialogTrigger asChild>
-            <Button
-              variant="default"
-              size="sm"
-              className="text-xs font-semibold"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign Out
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>Sign Out</DialogTitle>
-              <DialogDescription>
-                Are you sure you want to sign out? You will need to log in again to access the admin panel.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter className="gap-2 sm:gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowSignOutDialog(false)}
-                disabled={loggingOut}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={handleSignOut}
-                disabled={loggingOut}
-                className="text-white"
-              >
-                {loggingOut ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Signing out...
-                  </>
-                ) : (
-                  <>
-                    <LogOut className="h-3.5 w-3.5" />
-                    Sign Out
-                  </>
-                )}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </header>
+          {/* Right: Sign out */}
+          <Button
+            variant="default"
+            size="sm"
+            disabled={loggingOut}
+            onClick={() => setShowSignOutDialog(true)}
+            className="h-9 px-3.5 rounded-lg text-xs font-semibold shadow-xs shadow-primary/20"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign Out
+          </Button>
 
-      {/* ── BODY (sidebar + content) ── */}
-      <div className="flex-1 flex overflow-y-auto">
-        <main className="flex-1 mt-4">
+          <ConfirmDialog
+            open={showSignOutDialog}
+            onOpenChange={setShowSignOutDialog}
+            title="Sign Out"
+            description="Are you sure you want to sign out? You will need to log in again to access the admin panel."
+            confirmText="Sign Out"
+            loadingText="Signing out..."
+            loading={loggingOut}
+            onConfirm={handleSignOut}
+          />
+        </header>
+
+        {/* ── BODY (sidebar + content) ── */}
+        <main className="flex-1">
           <div className="flex flex-col lg:flex-row gap-6 items-start">
             {/* SIDEBAR NAVIGATION PANEL */}
-            <aside className="w-full lg:w-56 rounded flex flex-col gap-1.5 shrink-0">
-              <span className="font-bold mb-1 tracking-wider uppercase">
+            <aside className="w-full lg:w-60 bg-white border border-zinc-200/80 shadow-xs rounded-xl p-3 flex flex-col gap-1 shrink-0 lg:sticky lg:top-24">
+              <span className="text-[11px] font-semibold text-zinc-400 mb-1 px-2.5 pt-1 tracking-wider uppercase">
                 Management
               </span>
               {menus.map((menu) => renderSidebarItem(menu.href, menu.title, menu.icon))}
             </aside>
 
             {/* MAIN DYNAMIC CONTENT WORKSPACE */}
-            <Card className="flex-1 w-full rounded shadow-lg min-h-125">
-              <CardHeader>
-                <CardTitle>
-                  {menus.find((m) => m.href === pathname)?.title}
+            <Card className="flex-1 w-full min-w-0 bg-white border-zinc-200/80 rounded-xl shadow-xs min-h-[540px]">
+              <CardHeader className="border-b border-zinc-100 px-6 py-5 mb-6">
+                <CardTitle className="text-xl font-semibold text-zinc-900">
+                  {activeMenu?.title}
                 </CardTitle>
-                <CardDescription>
-                  {menus.find((m) => m.href === pathname)?.description}
+                <CardDescription className="text-sm text-zinc-500 mt-1">
+                  {activeMenu?.description}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="">
+              <CardContent className="px-6 pb-6 pt-0">
                 {children}
               </CardContent>
             </Card>

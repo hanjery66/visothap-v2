@@ -123,37 +123,10 @@ export const appRouter = router({
   // Get all advertisements
   getAdvertisements: publicProcedure.query(async () => {
     try {
-      let adsList = await db
+      const adsList = await db
         .select()
         .from(advertisement)
         .orderBy(desc(advertisement.updatedAt));
-
-      // Auto-seed if database is empty
-      if (adsList.length === 0) {
-        console.log("ℹ️ No advertisements found in database. Auto-seeding default advertisements...");
-        const defaultAds = [
-          { id: "ads-1", position: "Left" as const, image: "https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=400&q=80", status: true },
-          { id: "ads-2", position: "Left" as const, image: "https://images.unsplash.com/photo-1777896116711-837c58809f9c?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", status: true },
-          { id: "ads-3", position: "Right" as const, image: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=400&q=80", status: true },
-          { id: "ads-4", position: "Right" as const, image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=400&q=80", status: true },
-          { id: "ads-5", position: "Center" as const, image: "https://images.unsplash.com/photo-1472851294608-062f824d296e?auto=format&fit=crop&w=800&q=80", status: true },
-          { id: "ads-6", position: "Center" as const, image: "https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=800&q=80", status: true }
-        ];
-
-        const seedData = defaultAds.map(ad => ({
-          ...ad,
-          createdAt: new Date(),
-          updatedAt: new Date()
-        }));
-
-        await db.insert(advertisement).values(seedData);
-
-        // Fetch again after seeding
-        adsList = await db
-          .select()
-          .from(advertisement)
-          .orderBy(desc(advertisement.updatedAt));
-      }
 
       return adsList;
     } catch (error) {

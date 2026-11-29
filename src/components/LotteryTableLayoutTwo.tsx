@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import dayjs from "dayjs";
 import { LocationData, Prize } from "@/lib/mockData";
-import { formatDisplayDateTime } from "@/lib/utils";
+import { formatDisplayDateTime, handleCleanTableCopy } from "@/lib/utils";
 import { DEFAULT_LOTTERY_DISPLAY_SETTINGS } from "@/lib/lottery-display";
 import { trpc } from "@/app/_trpc/client";
 import { DigitSpinner } from "@/components/DigitSpinner";
@@ -96,7 +96,7 @@ function renderNorthernPrizeCell(
   locationUpdatedAt?: string | null,
 ) {
   if (!prizes || prizes.length === 0)
-    return <div className="hover:bg-[#fbebd7] text-zinc-300 font-normal leading-none py-0.5 h-[1.2em] flex items-center justify-center w-full cursor-pointer">--</div>;
+    return <div className="hover:bg-[#fbebd7] text-zinc-300 font-normal leading-none py-0.5 h-[1.3em] flex items-center justify-center w-full cursor-pointer">--</div>;
 
   const expectedLength = LAYOUT_TWO_DIGIT_LENGTHS[key] ?? 5;
   const cellItem =
@@ -120,7 +120,7 @@ function renderNorthernPrizeCell(
 
     // Stage 3 — Reveal the real number (timing cleared AND value ready)
     if (cellStatus === "done" && pz.value) {
-      return <span className="w-full h-[1.2em] flex items-center justify-center leading-none">{pz.value}</span>;
+      return <span className="w-full h-[1.3em] flex items-center justify-center leading-none">{pz.value}</span>;
     }
 
     // Check if any previous prize in this column is still waiting for its value
@@ -131,7 +131,7 @@ function renderNorthernPrizeCell(
     // Stage 1 — Not yet time for this slot's splash OR previous slot has no number yet (keep spinning)
     if (cellStatus === "pending" || anyPreviousMissingValue) {
       return (
-        <span className="w-full h-[1.2em] flex items-center justify-center overflow-hidden leading-none">
+        <span className="w-full h-[1.3em] flex items-center justify-center overflow-hidden leading-none">
           {Array.from({ length: expectedLength }).map((_, d) => (
             <DigitSpinner key={d} className="my-0.5 h-2.5 w-2.5 sm:h-3 sm:w-3" />
           ))}
@@ -141,7 +141,7 @@ function renderNorthernPrizeCell(
 
     // Stage 2 — All previous slots have numbers; this slot actively splashes
     return (
-      <span className="w-full h-[1.2em] flex items-center justify-center leading-none">
+      <span className="w-full h-[1.3em] flex items-center justify-center leading-none">
         <RollingDigits length={len} />
       </span>
     );
@@ -151,19 +151,19 @@ function renderNorthernPrizeCell(
   switch (key) {
     case "db":
       return (
-        <div className={`${cellItem} text-primary text-[35px] md:text-[40px] font-semibold py-0.5 sm:py-1`}>
+        <div className={`${cellItem} text-primary text-[46px] md:text-[40px] font-semibold py-0.5 sm:py-1`}>
           {val(prizes[0], 0)}
         </div>
       );
     case "gOne":
       return (
-        <div className={`${cellItem} text-zinc-800 font-semibold text-[25px] md:text-[30px] py-0.5`}>
+        <div className={`${cellItem} text-zinc-800 font-semibold text-[35px] md:text-[30px] py-0.5`}>
           {val(prizes[0], 0)}
         </div>
       );
     case "gTwo":
       return (
-        <div className="flex justify-around items-stretch w-full h-full text-zinc-800 font-semibold text-[18px] md:text-[20px]">
+        <div className="flex justify-around items-stretch w-full h-full text-zinc-800 font-semibold text-[25px] md:text-[20px]">
           {prizes.map((pz, idx) => (
             <div key={idx} className={`${cellItem} flex-1 py-0.5`}>{val(pz, idx)}</div>
           ))}
@@ -172,7 +172,7 @@ function renderNorthernPrizeCell(
     case "gThree":
     case "gFive":
       return (
-        <div className="grid grid-cols-3 w-full h-full text-center text-zinc-800 font-semibold text-[18px] md:text-[20px]">
+        <div className="grid grid-cols-3 w-full h-full text-center text-zinc-800 font-semibold text-[25px] md:text-[20px]">
           {prizes.map((pz, idx) => (
             <div key={idx} className={`${cellItem} py-0.5`}>{val(pz, idx)}</div>
           ))}
@@ -180,7 +180,7 @@ function renderNorthernPrizeCell(
       );
     case "gFour":
       return (
-        <div className="grid grid-cols-2 w-full h-full text-center text-zinc-800 font-semibold text-[18px] md:text-[20px]">
+        <div className="grid grid-cols-2 w-full h-full text-center text-zinc-800 font-semibold text-[25px] md:text-[20px]">
           {prizes.map((pz, idx) => (
             <div key={idx} className={`${cellItem} py-0.5`}>{val(pz, idx)}</div>
           ))}
@@ -188,7 +188,7 @@ function renderNorthernPrizeCell(
       );
     case "gSix":
       return (
-        <div className="grid grid-cols-3 w-full h-full text-center text-zinc-800 font-semibold text-[18px] md:text-[20px]">
+        <div className="grid grid-cols-3 w-full h-full text-center text-zinc-800 font-semibold text-[25px] md:text-[20px]">
           {prizes.map((pz, idx) => (
             <div key={idx} className={`${cellItem} py-0.5`}>{val(pz, idx)}</div>
           ))}
@@ -196,7 +196,7 @@ function renderNorthernPrizeCell(
       );
     case "gSeven":
       return (
-        <div className="grid grid-cols-4 w-full h-full text-center text-primary font-semibold text-[30px] md:text-[35px]">
+        <div className="grid grid-cols-4 w-full h-full text-center text-primary font-semibold text-[40px] md:text-[35px]">
           {prizes.map((pz, idx) => (
             <div key={idx} className={`${cellItem} py-0.5`}>{val(pz, idx)}</div>
           ))}
@@ -238,13 +238,14 @@ export function LotteryTableLayoutTwo({
   );
 
   return (
-    <div className="rounded shadow-md overflow-hidden transition-all hover:shadow-lg">
+    <div
+      onCopy={handleCleanTableCopy}
+      className="rounded shadow-md overflow-hidden transition-all hover:shadow-lg"
+    >
       {/* Table header */}
-      <div className="bg-primary text-primary-foreground font-bold text-center flex flex-col sm:flex-row justify-center items-center gap-1 uppercase py-1.5 text-xs sm:text-base">
-        <span className="font-kantum text-lg">
-          {drawDateTimeLabel} {" "}
-        </span>
-        {formattedName}
+      <div className="bg-primary text-primary-foreground font-bold text-center flex flex-row justify-center items-center gap-1.5 uppercase py-1.5 px-2 text-[17px] md:text-base whitespace-nowrap">
+        <span className="font-kantum text-[19px] md:text-lg">{drawDateTimeLabel}</span>
+        <span>{formattedName}</span>
       </div>
 
       <div className="w-full overflow-hidden">
@@ -253,10 +254,10 @@ export function LotteryTableLayoutTwo({
             <TableBody>
               {/* Location row */}
               <TableRow className="border-b border-zinc-200 font-bold hover:bg-transparent">
-                <TableCell className="font-semibold capitalize text-sm md:text-lg border-r border-zinc-200 w-1/5 text-center py-0.5">
+                <TableCell className="font-semibold capitalize text-[21px] md:text-lg border-r border-zinc-200 w-1/5 text-center py-1">
                   {dayjs(dateParam).format("dddd")}
                 </TableCell>
-                <TableCell className="text-sm md:text-lg text-center font-semibold py-0.5 w-4/5">
+                <TableCell className="text-[21px] md:text-lg text-center font-semibold py-1 w-4/5">
                   Ngày: {formatDisplayDateTime(dateParam, undefined, "DD/MM/YYYY")}
                 </TableCell>
               </TableRow>
@@ -285,7 +286,7 @@ export function LotteryTableLayoutTwo({
                       className={`border-b border-zinc-200 last:border-b-0 transition-colors ${isLightBg ? "bg-muted/50" : ""
                         }`}
                     >
-                      <TableCell className="p-0 font-medium text-sm md:text-base text-muted-foreground border-r border-zinc-200 text-center w-1/5">
+                      <TableCell className="p-0 font-medium text-xl md:text-base text-muted-foreground border-r border-zinc-200 text-center w-1/5">
                         {row.label}
                       </TableCell>
                       <TableCell className="p-0 text-center text-primary w-4/5">

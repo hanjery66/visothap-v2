@@ -167,7 +167,7 @@ export default function LotteryScheduleSettings() {
         },
     });
 
-    const { mutateAsync: saveDisplaySettings } = trpc.saveLotteryDisplaySettings.useMutation({
+    const { mutateAsync: saveDisplaySettings, isPending: savingDisplay } = trpc.saveLotteryDisplaySettings.useMutation({
         onSuccess: () => {
             utils.getLotteryDisplaySettings.invalidate();
             utils.getLotteryByDate.invalidate();
@@ -176,6 +176,8 @@ export default function LotteryScheduleSettings() {
             toast.error(err.message || "Failed to save display settings.");
         },
     });
+
+    const isSavingAll = saving || savingDisplay;
 
     const updatePeriod = (day: DayKey, period: PeriodKey, patch: Partial<PeriodSchedule>) => {
         setDirty(true);
@@ -264,7 +266,7 @@ export default function LotteryScheduleSettings() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="rounded space-y-3 bg-zinc-50/70 p-4 border border-zinc-200/70">
+            <div className="rounded-xl space-y-3 bg-zinc-50/70 p-4 border border-zinc-200/80">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                         <Label htmlFor="cell-splash-duration" className="text-xs text-muted-foreground">
@@ -275,6 +277,7 @@ export default function LotteryScheduleSettings() {
                             type="number"
                             min={1}
                             max={300}
+                            disabled={isSavingAll}
                             value={displaySettings.cellSplashDurationSeconds ?? ""}
                             onChange={(e) => {
                                 setDirty(true);
@@ -296,6 +299,7 @@ export default function LotteryScheduleSettings() {
                             type="number"
                             min={0}
                             max={300}
+                            disabled={isSavingAll}
                             value={displaySettings.cellPauseIntervalSeconds ?? ""}
                             onChange={(e) => {
                                 setDirty(true);
@@ -311,12 +315,12 @@ export default function LotteryScheduleSettings() {
             </div>
 
             <Tabs value={activeDay} onValueChange={(v) => setActiveDay(v as DayKey)} className="mt-6">
-                <TabsList className="w-full grid grid-cols-7 h-auto bg-zinc-100 rounded p-1 gap-1">
+                <TabsList className="w-full grid grid-cols-7 h-auto bg-zinc-100 rounded-lg p-1 gap-1">
                     {DAYS.map((d) => (
                         <TabsTrigger
                             key={d.key}
                             value={d.key}
-                            className="w-full rounded data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                            className="w-full rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary"
                         >
                             <span className="hidden sm:inline">{d.label}</span>
                             <span className="sm:hidden">{d.short}</span>
@@ -326,14 +330,14 @@ export default function LotteryScheduleSettings() {
 
                 {DAYS.map((d) => (
                     <TabsContent key={d.key} value={d.key} className="space-y-4 mt-4">
-                        <div className="flex justify-between items-center  p-3 rounded  border border-primary/10">
+                        <div className="flex justify-between items-center p-3 rounded-xl border border-zinc-200/80 bg-zinc-50/50">
                             <span className="font-semibold text-sm">Schedule for {d.label}</span>
                             <div className="flex gap-2">
-                                <Button variant="outline" size="sm" onClick={() => copyDayToAll(d.key)}>
+                                <Button variant="outline" size="sm" disabled={isSavingAll} onClick={() => copyDayToAll(d.key)}>
                                     <Copy className="h-3.5 w-3.5" />
                                     Apply to whole week
                                 </Button>
-                                <Button variant="outline" size="sm" onClick={() => resetDay(d.key)}>
+                                <Button variant="outline" size="sm" disabled={isSavingAll} onClick={() => resetDay(d.key)}>
                                     <RotateCcw className="h-3.5 w-3.5" />
                                     Reset
                                 </Button>
@@ -346,15 +350,16 @@ export default function LotteryScheduleSettings() {
                                 return (
                                     <div
                                         key={p.key}
-                                        className={`rounded  border p-4 space-y-3 transition-colors ${value.enabled
-                                            ? "border-zinc-200 bg-white"
-                                            : "border-zinc-200 bg-zinc-50 opacity-60"
+                                        className={`rounded-xl border p-4 space-y-3 transition-colors ${value.enabled
+                                            ? "border-zinc-200/80 bg-white"
+                                            : "border-zinc-200/80 bg-zinc-50 opacity-60"
                                             }`}
                                     >
                                         <div className="flex items-center justify-between">
                                             <span className="font-bold text-primary">{p.label}</span>
                                             <Switch
                                                 checked={value.enabled}
+                                                disabled={isSavingAll}
                                                 onCheckedChange={(checked) =>
                                                     updatePeriod(d.key, p.key, { enabled: checked })
                                                 }
@@ -450,7 +455,7 @@ export default function LotteryScheduleSettings() {
                                                 }
                                                 disabled={!value.enabled}
                                             >
-                                                <SelectTrigger id={`${d.key}-${p.key}-shift`} className="h-9 text-xs w-full">
+                                                <SelectTrigger id={`${d.key}-${p.key}-shift`} className="text-xs w-full">
                                                     <SelectValue placeholder="Hanjery Shift (optional)" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -489,7 +494,7 @@ export default function LotteryScheduleSettings() {
                                                 d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
                                             return (
-                                                <div className="rounded border border-zinc-200/80 bg-zinc-50/80 p-2.5 text-[11px] space-y-1 text-zinc-600">
+                                                <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/80 p-2.5 text-[11px] space-y-1 text-zinc-600">
                                                     <div className="flex items-center justify-between">
                                                         <span className="text-zinc-500">Table shows with spinners:</span>
                                                         <span className="font-semibold text-amber-600">
@@ -524,15 +529,15 @@ export default function LotteryScheduleSettings() {
                 <Button
                     variant="default"
                     onClick={handleSave}
-                    disabled={!dirty || saving}
+                    disabled={!dirty || isSavingAll}
                     className="shrink-0 gap-1.5"
                 >
-                    {saving ? (
+                    {isSavingAll ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
                         <Save className="h-4 w-4" />
                     )}
-                    Save changes
+                    {isSavingAll ? "Saving..." : "Save changes"}
                 </Button>
             </div>
         </div>
