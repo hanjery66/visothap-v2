@@ -167,13 +167,12 @@ function LandingHeaderAndNav({
       {/* Nav stays in normal flow; when scale >= 1 it uses native CSS sticky, when scale < 1 an untransformed sticky overlay takes over */}
       <nav
         ref={navRef}
-        className={`border border-primary bg-background/70 backdrop-blur-xs z-50 rounded overflow-x-auto scrollbar-none w-full transition-shadow duration-200 ${
-          scale >= 1 && isSticky
+        className={`border border-primary bg-background/70 backdrop-blur-[2px] z-50 rounded overflow-x-auto scrollbar-none w-full transition-shadow duration-200 ${scale >= 1 && isSticky
             ? "sticky top-0 animate-nav-slidedown shadow-md"
             : scale < 1 && isSticky
               ? "relative opacity-0 pointer-events-none"
               : "relative opacity-100"
-        }`}
+          }`}
       >
         <div>{navItems}</div>
       </nav>
@@ -194,11 +193,10 @@ function LandingHeaderAndNav({
               >
                 <div className="px-10 md:px-48 lg:px-52">
                   <nav
-                    className={`border border-primary bg-background/70 backdrop-blur-xs rounded overflow-x-auto scrollbar-none w-full ${
-                      isSticky
+                    className={`border border-primary bg-background/70 backdrop-blur-[2px] rounded overflow-x-auto scrollbar-none w-full ${isSticky
                         ? "opacity-100 animate-nav-slidedown shadow-md pointer-events-auto"
                         : "opacity-0 pointer-events-none"
-                    }`}
+                      }`}
                   >
                     <div>{navItems}</div>
                   </nav>
@@ -278,16 +276,16 @@ export default function LandingLayout({
           style={
             scale < 1
               ? {
-                  width: designWidth,
-                  position: "absolute",
-                  left: "50%",
-                  transform: `translateX(-50%) scale(${scale})`,
-                  transformOrigin: "top center",
-                }
+                width: designWidth,
+                position: "absolute",
+                left: "50%",
+                transform: `translateX(-50%) scale(${scale})`,
+                transformOrigin: "top center",
+              }
               : {
-                  width: designWidth,
-                  marginInline: "auto",
-                }
+                width: designWidth,
+                marginInline: "auto",
+              }
           }
         >
           <LandingScaleProvider scale={scale} containerRef={containerRef} overlayEl={overlayEl}>

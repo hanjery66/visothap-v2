@@ -7,7 +7,7 @@ import "jodit/es2021/jodit.min.css";
 const JoditEditorComponent = dynamic(() => import("jodit-react"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-44 border border-zinc-200 rounded-xl bg-zinc-50 flex items-center justify-center text-xs text-zinc-400 animate-pulse">
+    <div className="w-full h-44 border border-zinc-200 rounded-[4px] bg-zinc-50 flex items-center justify-center text-xs text-zinc-400 animate-pulse">
       Loading editor...
     </div>
   ),

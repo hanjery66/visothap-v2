@@ -68,13 +68,13 @@ function LoginForm() {
   };
 
   return (
-    <div className="w-full max-w-[420px] bg-white border border-zinc-200/80 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.08)] rounded-2xl p-8 sm:p-10 relative overflow-hidden">
+    <div className="w-full max-w-[420px] bg-white border border-zinc-200/80 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.08)] rounded-[4px] p-8 sm:p-10 relative overflow-hidden">
       {/* Decorative top accent bar */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/60 via-primary to-primary/60" />
 
       {/* Brand logo & header */}
       <div className="flex flex-col items-center text-center mb-8">
-        <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shadow-xs mb-4">
+        <div className="w-14 h-14 rounded-[4px] bg-primary/10 border border-primary/20 flex items-center justify-center shadow-xs mb-4">
           <Lock size={26} strokeWidth={2} className="text-primary" />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-primary">
@@ -86,7 +86,7 @@ function LoginForm() {
       {/* Form content */}
       <form onSubmit={handleLogin} className="flex flex-col gap-5">
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg flex items-center gap-2">
+          <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-[4px] flex items-center gap-2">
             <AlertCircle size={15} strokeWidth={2} className="shrink-0" />
             <span>{error}</span>
           </div>
@@ -107,10 +107,10 @@ function LoginForm() {
               id="username"
               type="text"
               autoComplete="username"
-              placeholder="Enter username..."
+              placeholder="Username..."
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full pl-10 pr-3.5 h-11 rounded-lg border-zinc-200 bg-zinc-50/60 text-sm focus-visible:bg-white focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 transition-all duration-200"
+              className="w-full pl-10 pr-3.5 h-11 rounded-[4px] border-zinc-200 bg-zinc-50/60 text-sm focus-visible:bg-white focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 transition-all duration-200"
             />
           </div>
         </div>
@@ -130,10 +130,10 @@ function LoginForm() {
               id="password"
               type="password"
               autoComplete="current-password"
-              placeholder="Enter password..."
+              placeholder="Password..."
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-10 pr-3.5 h-11 rounded-lg border-zinc-200 bg-zinc-50/60 text-sm focus-visible:bg-white focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 transition-all duration-200"
+              className="w-full pl-10 pr-3.5 h-11 rounded-[4px] border-zinc-200 bg-zinc-50/60 text-sm focus-visible:bg-white focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 transition-all duration-200"
             />
           </div>
         </div>
@@ -150,7 +150,7 @@ function LoginForm() {
         <Button
           type="submit"
           disabled={loading}
-          className="w-full h-11 rounded-lg font-semibold text-sm shadow-sm shadow-primary/25 hover:shadow-md hover:shadow-primary/30 transition-all"
+          className="w-full h-11 rounded-[4px] font-semibold text-sm shadow-sm shadow-primary/25 hover:shadow-md hover:shadow-primary/30 transition-all"
         >
           {loading ? (
             <Loader2 size={20} className="animate-spin -ml-1" />
@@ -168,7 +168,7 @@ export default function LoginPage() {
     <div className="min-h-screen w-full flex items-center justify-center p-4 bg-gradient-to-br from-zinc-50 via-white to-red-50/40">
       <Suspense
         fallback={
-          <div className="w-full max-w-[420px] bg-white border border-zinc-200/80 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.08)] p-8 sm:p-10 rounded-2xl h-[450px] flex items-center justify-center text-sm text-zinc-400">
+          <div className="w-full max-w-[420px] bg-white border border-zinc-200/80 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.08)] p-8 sm:p-10 rounded-[4px] h-[450px] flex items-center justify-center text-sm text-zinc-400">
             Loading login layout...
           </div>
         }

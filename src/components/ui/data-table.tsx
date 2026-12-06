@@ -38,7 +38,7 @@ export function DataTable<TData, TValue>({
     })
 
     return (
-        <div className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white">
+        <div className="overflow-hidden rounded-[4px] border border-zinc-200/80 bg-white">
             <Table>
                 <TableHeader className="bg-zinc-50/80 border-b border-zinc-200/80">
                     {table.getHeaderGroups().map((headerGroup) => (
@@ -64,7 +64,7 @@ export function DataTable<TData, TValue>({
                             <TableRow key={i} className="border-b border-zinc-100 last:border-b-0 animate-pulse">
                                 {columns.map((_, colIndex) => (
                                     <TableCell key={colIndex} className="py-4">
-                                        <div className="h-4 bg-zinc-100 rounded-md w-24" />
+                                        <div className="h-4 bg-zinc-100 rounded-[4px] w-24" />
                                     </TableCell>
                                 ))}
                             </TableRow>

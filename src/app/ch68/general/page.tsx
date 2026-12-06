@@ -147,15 +147,15 @@ export default function GeneralPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-6 w-full max-w-5xl">
-        <div className="h-28 border border-zinc-200 rounded-xl animate-pulse bg-zinc-50/50" />
-        <div className="h-48 border border-zinc-200 rounded-xl animate-pulse bg-zinc-50/50" />
+        <div className="h-28 border border-zinc-200 rounded-[4px] animate-pulse bg-zinc-50/50" />
+        <div className="h-48 border border-zinc-200 rounded-[4px] animate-pulse bg-zinc-50/50" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl flex items-center gap-2">
+      <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-[4px] flex items-center gap-2">
         <span>❌ Failed to load layout configuration: {error.message}</span>
       </div>
     );
@@ -225,9 +225,9 @@ export default function GeneralPage() {
           <Label className="text-sm font-medium text-zinc-700 tracking-wide">
             Logo
           </Label>
-          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center p-4 border border-zinc-200/80 rounded-xl bg-zinc-50/40">
+          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center p-4 border border-zinc-200/80 rounded-[4px] bg-zinc-50/40">
             {/* Live rectangular preview box */}
-            <div className="h-20 w-48 sm:w-56 rounded-lg border border-zinc-200 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-xs relative">
+            <div className="h-20 w-48 sm:w-56 rounded-[4px] border border-zinc-200 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-xs relative">
               {fullLogo ? (
                 <Image
                   src={fullLogo}

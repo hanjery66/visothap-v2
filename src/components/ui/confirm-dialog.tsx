@@ -45,7 +45,7 @@ export function ConfirmDialog({
         onOpenChange(nextOpen);
       }}
     >
-      <DialogContent className="sm:max-w-md rounded-xl">
+      <DialogContent className="sm:max-w-md rounded-[4px]">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -57,7 +57,7 @@ export function ConfirmDialog({
             size="sm"
             onClick={() => onOpenChange(false)}
             disabled={loading}
-            className="rounded-lg"
+            className="rounded-[4px]"
           >
             {cancelText}
           </Button>
@@ -67,7 +67,7 @@ export function ConfirmDialog({
             size="sm"
             onClick={onConfirm}
             disabled={loading}
-            className={`rounded-lg ${variant === "destructive" ? "text-white" : ""}`}
+            className={`rounded-[4px] ${variant === "destructive" ? "text-white" : ""}`}
           >
             {loading ? (
               <>

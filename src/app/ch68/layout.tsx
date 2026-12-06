@@ -118,11 +118,10 @@ export default function AdminLayout({
         asChild
         key={href}
         variant={isActive ? "default" : "ghost"}
-        className={`w-full justify-start gap-2.5 h-10 px-3 rounded-lg text-sm font-medium transition-all ${
-          isActive
-            ? "shadow-xs shadow-primary/20"
-            : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80"
-        }`}
+        className={`w-full justify-start gap-2.5 h-10 px-3 rounded-[4px] text-sm font-medium transition-all ${isActive
+          ? "shadow-xs shadow-primary/20"
+          : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80"
+          }`}
       >
         <Link href={href}>
           {icon}
@@ -160,7 +159,7 @@ export default function AdminLayout({
 
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-6 min-h-screen">
         {/* ── TOP HEADER BAR ── */}
-        <header className="sticky top-4 z-50 bg-white/90 backdrop-blur-md flex items-center justify-between px-5 sm:px-6 py-3 border border-zinc-200/80 shadow-xs rounded-xl">
+        <header className="sticky top-4 z-50 bg-white/90 backdrop-blur-md flex items-center justify-between px-5 sm:px-6 py-3 border border-zinc-200/80 shadow-xs rounded-[4px]">
           {/* Left: Logo + brand name */}
           <Link href="/" className="flex items-center gap-3 shrink-0">
             {settings?.fullLogo ? (
@@ -187,7 +186,7 @@ export default function AdminLayout({
             size="sm"
             disabled={loggingOut}
             onClick={() => setShowSignOutDialog(true)}
-            className="h-9 px-3.5 rounded-lg text-xs font-semibold shadow-xs shadow-primary/20"
+            className="h-9 px-3.5 rounded-[4px] text-xs font-semibold shadow-xs shadow-primary/20"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign Out
@@ -209,7 +208,7 @@ export default function AdminLayout({
         <main className="flex-1">
           <div className="flex flex-col lg:flex-row gap-6 items-start">
             {/* SIDEBAR NAVIGATION PANEL */}
-            <aside className="w-full lg:w-60 bg-white border border-zinc-200/80 shadow-xs rounded-xl p-3 flex flex-col gap-1 shrink-0 lg:sticky lg:top-24">
+            <aside className="w-full lg:w-60 bg-white border border-zinc-200/80 shadow-xs rounded-[4px] p-3 flex flex-col gap-1 shrink-0 lg:sticky lg:top-24">
               <span className="text-[11px] font-semibold text-zinc-400 mb-1 px-2.5 pt-1 tracking-wider uppercase">
                 Management
               </span>
@@ -217,16 +216,16 @@ export default function AdminLayout({
             </aside>
 
             {/* MAIN DYNAMIC CONTENT WORKSPACE */}
-            <Card className="flex-1 w-full min-w-0 bg-white border-zinc-200/80 rounded-xl shadow-xs min-h-[540px]">
+            <Card className="flex-1 w-full min-w-0 bg-white border-zinc-200/80 rounded-[4px] shadow-xs min-h-[540px]">
               <CardHeader className="border-b border-zinc-100 px-6 py-5 mb-6">
                 <CardTitle className="text-xl font-semibold text-zinc-900">
                   {activeMenu?.title}
                 </CardTitle>
-                <CardDescription className="text-sm text-zinc-500 mt-1">
+                <CardDescription className="text-sm text-zinc-500">
                   {activeMenu?.description}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="px-6 pb-6 pt-0">
+              <CardContent className="">
                 {children}
               </CardContent>
             </Card>

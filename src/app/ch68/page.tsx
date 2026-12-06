@@ -466,25 +466,12 @@ function PeriodEditor({
         hanjeryPayload,
       },
       {
-        onSuccess: (res: any) => {
+        onSuccess: () => {
           setDirtyColumns((prev) => {
             const next = new Set(prev);
             savedLocKeys.forEach((key) => next.delete(key));
             return next;
           });
-          refetchSyncs();
-          if (res?.hanjerySync?.scheduled) {
-            const sec = res.hanjerySync.remainingSeconds ?? 0;
-            const mins = Math.floor(sec / 60);
-            const secs = sec % 60;
-            toast.success(
-              `Saved! Hanjery sync scheduled in ${mins}m ${secs}s (waiting for spin animation to finish)`
-            );
-          } else if (res?.hanjerySync?.sentImmediately) {
-            toast.success("Saved and synced to Hanjery!");
-          } else {
-            toast.success("Saved successfully");
-          }
         },
       }
     );
@@ -507,7 +494,7 @@ function PeriodEditor({
     <div className="flex gap-4">
       <div className="overflow-x-auto rounded  flex-col  w-full flex justify-center items-center ">
         {activeSync && (
-          <div className="w-full max-w-4xl mb-3 flex items-center justify-between bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 px-3.5 py-2.5 rounded-xl text-xs">
+          <div className="w-full max-w-4xl mb-3 flex items-center justify-between bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 px-3.5 py-2.5 rounded-[4px] text-xs">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 animate-pulse text-amber-600 dark:text-amber-400" />
               <span>
@@ -565,7 +552,7 @@ function PeriodEditor({
                     {isEditingThis ? (
                       <div className="flex flex-col gap-1 min-w-30">
                         <input
-                          className="w-full text-center text-sm font-bold border border-primary/50 rounded-md px-1 py-0.5 outline-none focus:ring-2 focus:ring-primary/20 bg-white disabled:opacity-50"
+                          className="w-full text-center text-sm font-bold border border-primary/50 rounded-[4px] px-1 py-0.5 outline-none focus:ring-2 focus:ring-primary/20 bg-white disabled:opacity-50"
                           value={draft.location}
                           disabled={isUpdatingLocation}
                           onChange={(e) =>
@@ -578,7 +565,7 @@ function PeriodEditor({
                           autoFocus
                         />
                         <input
-                          className="w-full text-center text-xs font-semibold border border-primary/30 rounded-md px-1 py-0.5 outline-none focus:ring-2 focus:ring-primary/20 bg-white uppercase text-primary disabled:opacity-50"
+                          className="w-full text-center text-xs font-semibold border border-primary/30 rounded-[4px] px-1 py-0.5 outline-none focus:ring-2 focus:ring-primary/20 bg-white uppercase text-primary disabled:opacity-50"
                           value={draft.code}
                           disabled={isUpdatingLocation}
                           onChange={(e) =>
@@ -593,7 +580,7 @@ function PeriodEditor({
                           <button
                             onClick={() => handleLocationSave(locId)}
                             disabled={isUpdatingLocation}
-                            className="flex items-center gap-0.5 text-xs px-2 py-0.5 rounded-md bg-primary text-white hover:bg-primary/90 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                            className="flex items-center gap-0.5 text-xs px-2 py-0.5 rounded-[4px] bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed transition-colors"
                           >
                             {isUpdatingLocation ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
@@ -605,7 +592,7 @@ function PeriodEditor({
                           <button
                             onClick={() => handleLocationCancel(loc)}
                             disabled={isUpdatingLocation}
-                            className="flex items-center gap-0.5 text-xs px-2 py-0.5 rounded-md border border-zinc-300 text-zinc-600 hover:bg-zinc-50 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                            className="flex items-center gap-0.5 text-xs px-2 py-0.5 rounded-[4px] border border-zinc-300 text-zinc-600 hover:bg-zinc-50 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed transition-colors"
                           >
                             <X className="w-3 h-3" />
                             Cancel
@@ -648,7 +635,7 @@ function PeriodEditor({
                       {editingLabelIdx === idx ? (
                         <div className="flex items-center gap-1 w-full">
                           <input
-                            className="flex-1 min-w-0 text-sm font-semibold border border-primary/50 rounded-md px-1.5 py-0 outline-none focus:ring-1 focus:ring-primary/20 bg-white text-zinc-700 h-6 disabled:opacity-50"
+                            className="flex-1 min-w-0 text-sm font-semibold border border-primary/50 rounded-[4px] px-1.5 py-0 outline-none focus:ring-1 focus:ring-primary/20 bg-white text-zinc-700 h-6 disabled:opacity-50"
                             value={labelDraft}
                             disabled={isSavingLabel}
                             onChange={(e) => setLabelDraft(e.target.value)}
@@ -790,7 +777,7 @@ function PeriodEditor({
                             setDirtyColumns((prev) => new Set(prev).add(locKey));
                           }
                         }}
-                        className="w-full text-base leading-8 py-2 px-3 border border-zinc-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none overflow-hidden tracking-wider transition-all"
+                        className="w-full text-base leading-8 py-2 px-3 border border-zinc-200 rounded-[4px] focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none overflow-hidden tracking-wider transition-all"
                         style={{
                           height: `${expectedCount * 32 + 18}px`, // 32px per line + 16px padding + 2px borders
                         }}
@@ -831,7 +818,7 @@ function PeriodEditor({
         {dirty && (
           <div className="flex justify-end gap-2 self-end mt-2">
             <Button
-              className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold"
+              className="bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold"
               onClick={handleSave}
               disabled={!hasValidDirtyColumn || isPending}
             >
@@ -910,7 +897,7 @@ export default function AdminPage() {
   const dayKey = getDayKeyFromDate(selectedDate);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 ">
 
       {/* ── Toolbar ────────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-2">
@@ -945,7 +932,7 @@ export default function AdminPage() {
         </Popover>
 
         {/* Seed / initialize */}
-        <Button
+        {/* <Button
           onClick={() => seedDate({ date: selectedDate })}
           disabled={isWorking}
           className="gap-1.5 text-xs font-semibold"
@@ -956,10 +943,10 @@ export default function AdminPage() {
             <DatabaseZap className="w-3.5 h-3.5" />
           )}
           {hasData ? "Re-initialize" : "Initialize Date"}
-        </Button>
+        </Button> */}
 
         {/* Delete / clear date */}
-        {hasData && (
+        {/* {hasData && (
           <Button
             onClick={() => setShowDeleteDialog(true)}
             disabled={isWorking}
@@ -972,7 +959,7 @@ export default function AdminPage() {
             )}
             Delete Date
           </Button>
-        )}
+        )} */}
 
         <LotterySettingDialog />
 
@@ -980,7 +967,7 @@ export default function AdminPage() {
 
       {/* ── Status hint ─────────────────────────────────────────────────────── */}
       {!hasData && !isLoading && (
-        <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/70 p-8 text-center text-zinc-500">
+        <div className="rounded-[4px] border border-dashed border-zinc-200 bg-zinc-50/70 p-8 text-center text-zinc-500">
           <DatabaseZap className="mx-auto mb-2 w-8 h-8 text-zinc-300" />
           <p className="font-semibold text-sm">No data for {formatDisplayDateTime(selectedDate)}</p>
           <p className="text-xs mt-1">
@@ -1005,7 +992,7 @@ export default function AdminPage() {
             setActivePeriod(val as "first" | "second" | "third" | "fourth")
           }
         >
-          <TabsList className="flex justify-start w-fit bg-zinc-100 p-1 mb-3 h-auto gap-1 rounded-lg">
+          <TabsList className="flex justify-start w-fit mb-3 h-auto gap-1">
             {PERIOD_KEYS.map((key) => {
               const session = (lotteryState as LotteryState)?.[key];
               const matchedSchedule = schedule?.find(
@@ -1021,7 +1008,7 @@ export default function AdminPage() {
                 <TabsTrigger
                   key={key}
                   value={key}
-                  className="text-xs md:text-sm transition-all whitespace-nowrap rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary"
+                  className="text-xs md:text-sm transition-all whitespace-nowrap"
                 >
                   {displayTime}
                 </TabsTrigger>
@@ -1044,7 +1031,7 @@ export default function AdminPage() {
                   const session = (lotteryState as LotteryState)?.[key];
                   if (!session) {
                     return (
-                      <div className="flex flex-col items-center justify-center gap-3 py-12 border border-dashed border-zinc-200 rounded-xl bg-zinc-50/50">
+                      <div className="flex flex-col items-center justify-center gap-3 py-12 border border-dashed border-zinc-200 rounded-[4px] bg-zinc-50/50">
                         <DatabaseZap className="w-8 h-8 text-zinc-300" />
                         <p className="font-semibold text-sm text-zinc-600">
                           Period &ldquo;{matchedSchedule?.name || key}&rdquo; is not initialized yet.
@@ -1064,7 +1051,7 @@ export default function AdminPage() {
                     <>
                       {/* Section header */}
                       <div className="mb-3 flex items-center justify-center gap-2 h-9">
-                        <span className="font-semibold text-sm border px-4 py-1.5 border-primary/30 bg-primary/5 rounded-lg text-foreground uppercase tracking-wide">
+                        <span className="font-semibold text-sm border px-4 py-1.5 border-primary/30 bg-primary/5 rounded-[4px] text-foreground uppercase tracking-wide">
                           {session.name}
                         </span>
                       </div>

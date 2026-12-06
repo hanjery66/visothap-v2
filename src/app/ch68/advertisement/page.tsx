@@ -193,7 +193,7 @@ export default function AdvertisementPage() {
       cell: ({ row }) => {
         const image = row.getValue("image") as string;
         return (
-          <div className="relative group w-16 h-12 rounded-lg overflow-hidden flex items-center justify-center border border-zinc-200 bg-zinc-50 shadow-xs">
+          <div className="relative group w-16 h-12 rounded-[4px] overflow-hidden flex items-center justify-center border border-zinc-200 bg-zinc-50 shadow-xs">
             {image ? (
               <Image
                 src={image}
@@ -224,7 +224,7 @@ export default function AdvertisementPage() {
         const colorClass = colorMap[pos] || " border-zinc-200";
         return (
           <span
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold uppercase border ${colorClass}`}
+            className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold uppercase border ${colorClass}`}
           >
             {pos} Column
           </span>
@@ -265,7 +265,7 @@ export default function AdvertisementPage() {
               title="Edit Banner"
               variant="outline"
               disabled={isBusy}
-              className="h-8 w-8 rounded-lg"
+              className="h-8 w-8 rounded-[4px]"
             >
               <Pencil className="h-3.5 w-3.5" />
             </Button>
@@ -275,7 +275,7 @@ export default function AdvertisementPage() {
               title="Delete Banner"
               variant="outline"
               disabled={isBusy}
-              className="h-8 w-8 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200"
+              className="h-8 w-8 rounded-[4px] text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
@@ -337,7 +337,7 @@ export default function AdvertisementPage() {
               <Label htmlFor="form-status" className="text-xs font-medium text-zinc-600">
                 Visibility Status
               </Label>
-              <div className="flex items-center gap-2 border border-zinc-200 bg-white px-3 py-1.5 rounded-lg h-9 shadow-xs">
+              <div className="flex items-center gap-2 border border-zinc-200 bg-white px-3 py-1.5 rounded-[4px] h-9 shadow-xs">
                 <Switch
                   id="form-status"
                   checked={formAd.status ?? true}
@@ -363,7 +363,7 @@ export default function AdvertisementPage() {
                 {/* Visual Dropzone / File Picker */}
                 <div
                   onClick={() => !isBusy && fileInputRef.current?.click()}
-                  className={`md:col-span-2 border border-zinc-200 border-dashed bg-zinc-50/40 rounded-xl p-5 flex flex-col items-center justify-center gap-2 transition-all min-h-[120px] group relative ${
+                  className={`md:col-span-2 border border-zinc-200 border-dashed bg-zinc-50/40 rounded-[4px] p-5 flex flex-col items-center justify-center gap-2 transition-all min-h-[120px] group relative ${
                     isBusy ? "opacity-60 cursor-not-allowed" : "hover:border-primary/50 cursor-pointer"
                   }`}
                 >
@@ -398,7 +398,7 @@ export default function AdvertisementPage() {
                 </div>
 
                 {/* Image Preview Block */}
-                <div className="w-full h-[120px] rounded-xl border border-zinc-200 bg-zinc-50/40 overflow-hidden flex items-center justify-center relative group">
+                <div className="w-full h-[120px] rounded-[4px] border border-zinc-200 bg-zinc-50/40 overflow-hidden flex items-center justify-center relative group">
                   {formAd.image ? (
                     <>
                       <Image

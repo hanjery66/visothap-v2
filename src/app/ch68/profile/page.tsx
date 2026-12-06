@@ -108,7 +108,7 @@ export default function ProfilePage() {
 
   if (profileError) {
     return (
-      <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl flex items-center gap-2">
+      <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-[4px] flex items-center gap-2">
         <span>❌ Failed to load profile: {profileError.message}</span>
       </div>
     );

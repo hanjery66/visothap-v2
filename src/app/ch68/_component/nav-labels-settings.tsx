@@ -50,7 +50,7 @@ function getTargetBadge(val: string) {
   };
 
   return (
-    <span className={`inline-flex items-center text-xs font-medium border px-2 py-0.5 rounded-md ${opt.color}`}>
+    <span className={`inline-flex items-center text-xs font-medium border px-2 py-0.5 rounded-[4px] ${opt.color}`}>
       {opt.label}
     </span>
   );
@@ -191,7 +191,7 @@ export default function NavLabelsSettings() {
         </Button>
       </div>
 
-      <div className="rounded-xl border border-zinc-200/80 overflow-hidden bg-white">
+      <div className="rounded-[4px] border border-zinc-200/80 overflow-hidden bg-white">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 font-medium text-xs uppercase tracking-wide">
@@ -218,7 +218,7 @@ export default function NavLabelsSettings() {
                   <td className="px-3 py-2.5">
                     {isEditingThis ? (
                       <Input
-                        className="h-8 text-sm rounded-md"
+                        className="h-8 text-sm rounded-[4px]"
                         value={editDraft.label}
                         disabled={isWorking}
                         onChange={(e) => setEditDraft((p) => ({ ...p, label: e.target.value }))}
@@ -238,7 +238,7 @@ export default function NavLabelsSettings() {
                   <td className="px-3 py-2.5">
                     {isEditingThis ? (
                       <select
-                        className="h-8 text-xs rounded-md border border-zinc-200 bg-white px-2 py-1 font-medium focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 w-full disabled:opacity-50"
+                        className="h-8 text-xs rounded-[4px] border border-zinc-200 bg-white px-2 py-1 font-medium focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 w-full disabled:opacity-50"
                         value={editDraft.value}
                         disabled={isWorking}
                         onChange={(e) => setEditDraft((p) => ({ ...p, value: e.target.value }))}
@@ -286,14 +286,14 @@ export default function NavLabelsSettings() {
                         <>
                           <Button
                             variant="ghost" size="icon"
-                            className="h-6 w-6 rounded-md text-primary hover:text-primary/80"
+                            className="h-6 w-6 rounded-[4px] text-primary hover:text-primary/80"
                             onClick={() => confirmEdit(row)} disabled={isWorking}
                           >
                             {isSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
                           </Button>
                           <Button
                             variant="ghost" size="icon"
-                            className="h-6 w-6 rounded-md text-zinc-400 hover:text-zinc-600"
+                            className="h-6 w-6 rounded-[4px] text-zinc-400 hover:text-zinc-600"
                             onClick={() => setEditingId(null)} disabled={isWorking}
                           >
                             <X className="h-3 w-3" />
@@ -303,14 +303,14 @@ export default function NavLabelsSettings() {
                         <>
                           <Button
                             variant="ghost" size="icon"
-                            className="h-6 w-6 rounded-md text-zinc-400 hover:text-primary"
+                            className="h-6 w-6 rounded-[4px] text-zinc-400 hover:text-primary"
                             onClick={() => startEdit(row)} disabled={isWorking}
                           >
                             <Pencil className="h-3 w-3" />
                           </Button>
                           <Button
                             variant="ghost" size="icon"
-                            className="h-6 w-6 rounded-md text-zinc-400 hover:text-red-500"
+                            className="h-6 w-6 rounded-[4px] text-zinc-400 hover:text-red-500"
                             onClick={() => {
                               if (rows.length <= 1) { toast.error("Cannot delete the last navigation label."); return; }
                               setDeleteTarget(row);
@@ -334,7 +334,7 @@ export default function NavLabelsSettings() {
                 </td>
                 <td className="px-3 py-2.5">
                   <Input
-                    className="h-8 text-sm rounded-md"
+                    className="h-8 text-sm rounded-[4px]"
                     value={newDraft.label}
                     disabled={isWorking}
                     onChange={(e) => setNewDraft((p) => ({ ...p, label: e.target.value }))}
@@ -348,7 +348,7 @@ export default function NavLabelsSettings() {
                 </td>
                 <td className="px-3 py-2.5">
                   <select
-                    className="h-8 text-xs rounded-md border border-zinc-200 bg-white px-2 py-1 font-medium focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 w-full disabled:opacity-50"
+                    className="h-8 text-xs rounded-[4px] border border-zinc-200 bg-white px-2 py-1 font-medium focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 w-full disabled:opacity-50"
                     value={newDraft.value}
                     disabled={isWorking}
                     onChange={(e) => setNewDraft((p) => ({ ...p, value: e.target.value }))}
@@ -372,14 +372,14 @@ export default function NavLabelsSettings() {
                   <div className="flex items-center justify-center gap-1">
                     <Button
                       variant="ghost" size="icon"
-                      className="h-6 w-6 rounded-md text-primary hover:text-primary/80"
+                      className="h-6 w-6 rounded-[4px] text-primary hover:text-primary/80"
                       onClick={confirmAdd} disabled={isWorking}
                     >
                       {isSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
                     </Button>
                     <Button
                       variant="ghost" size="icon"
-                      className="h-6 w-6 rounded-md text-zinc-400 hover:text-zinc-600"
+                      className="h-6 w-6 rounded-[4px] text-zinc-400 hover:text-zinc-600"
                       disabled={isWorking}
                       onClick={() => { setAddingNew(false); setNewDraft({ label: "", value: "first", enabled: true }); }}
                     >
